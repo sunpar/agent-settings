@@ -35,7 +35,9 @@ from that roster centrally; delegates do not independently choose fallbacks.
 
 In T3 Code, use `orchestrator_capabilities` to resolve IDs and `delegate_task`
 to launch the reserved models in parallel. Elsewhere, use the harness's
-subagent tools with an explicit model selection for every reviewer. If model
+subagent tools with an explicit model selection for every reviewer. When those
+tools cannot select a member's model or reasoning effort, launch it with the
+`delegate` skill (`--model`, `--effort`, `--permissions read-only`). If model
 overrides require a fresh context, pass the task and evidence explicitly.
 Never fill a slot with an inherited, default or unknown model. Check returned
 model metadata against the reservation. When metadata is absent, use the

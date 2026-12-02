@@ -17,6 +17,11 @@ concurrency issues` or `/delegate claude-opus Implement the new API endpoints an
   `--model opus`. Muse model IDs keep their prefix: `muse-wonder-full-1.0` means `--runtime muse --model
   muse-wonder-full-1.0`. If no runtime is named or you don't recognize it, run `agentctl runtimes` and pick an
   installed one, or ask.
+- **Effort**: pass `--effort <level>` when the user names one ("codex at high effort") or a
+  skill specifies one; otherwise omit it and the runtime uses its own default. Each runtime has its own
+  levels and rejects unknown ones: `claude --help` and `muse exec --help` list theirs, and Codex takes
+  `model_reasoning_effort` values from its config. OpenCode sets effort as a model variant, so it needs
+  `--model provider/model`; `--effort` without it is rejected.
 - **Permissions**: `workspace-write` by default. Use `read-only` for reviews and investigations that should not
   change code. Use `full` only when the user asks for it.
 - **Return mode**: `notify` by default. Use `--mode wait` only for short tasks the user wants to block on.
@@ -34,8 +39,8 @@ uncommitted changes" means the same thing to it.
 agentctl delegate --runtime codex --prompt-file /tmp/delegate-brief.md
 ```
 
-Add `--model`, `--permissions`, `--mode wait`, or `--cwd` as needed. `--isolation none` makes the child work
-directly in this checkout; use it only for read-only tasks or when the user wants the edits in place.
+Add `--model`, `--effort`, `--permissions`, `--mode wait`, or `--cwd` as needed. `--isolation none` makes
+the child work directly in this checkout; use it only for read-only tasks or when the user wants the edits in place.
 
 `agentctl` talks to a local orchestrator on 127.0.0.1 and keeps state in `~/.agent-delegator`. If this
 harness sandboxes shell commands, run `agentctl` with escalated (unsandboxed) permission.
