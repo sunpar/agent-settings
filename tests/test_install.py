@@ -209,15 +209,38 @@ def test_claude_settings_merge(home: Path) -> None:
 
 
 @pytest.mark.parametrize("cloud", [False, True])
-def test_cloud_containers_keep_claude_ai_connectors(
+def test_cloud_containers_get_cloud_settings(
     home: Path, tmp_path_factory: pytest.TempPathFactory, cloud: bool
 ) -> None:
+    shell_guard = f'python3 "{REPO}/hooks/shell_guard.py"'
     for target in (home, tmp_path_factory.mktemp("fresh")):
         if cloud:
+            if target == home:
+                # A local install first, so the cloud run must remove what it wrote
+                run(target, "claude")
             (target / ".ccr").mkdir()
         run(target, "claude")
         settings = json.loads((target / ".claude/settings.json").read_text())
-        assert settings["disableClaudeAiConnectors"] is (not cloud)
+        pre_tool_commands = [
+            hook["command"]
+            for group in settings["hooks"]["PreToolUse"]
+            for hook in group["hooks"]
+        ]
+        if cloud:
+            assert settings["disableClaudeAiConnectors"] is False
+            assert settings["includeGitInstructions"] is True
+            assert "model" not in settings
+            assert "attribution" not in settings
+            assert "PostToolUse" not in settings["hooks"]
+            assert settings["hooks"]["PreToolUse"] == [
+                {"matcher": "Bash", "hooks": [{"type": "command", "command": shell_guard}]}
+            ]
+        else:
+            assert settings["disableClaudeAiConnectors"] is True
+            assert settings["includeGitInstructions"] is False
+            assert settings["model"] == "opus[1m]"
+            assert settings["attribution"] == {"commit": "", "pr": "", "sessionUrl": False}
+            assert pre_tool_commands == [shell_guard, f'python3 "{REPO}/hooks/edit_checks.py" pre']
         assert settings["theme"] == "dark"
         assert run(target, "claude").strip() == "up to date"
 
