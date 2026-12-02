@@ -60,7 +60,7 @@ class Merge:
 
     Repo keys win. Lists are replaced, except at `union` paths, where missing repo items are
     appended to the live list. Keys at `retire` paths are deleted. In a Claude Code cloud
-    container, `cloud_srcs` merge last.
+    container, `cloud_srcs` merge last and `cloud_retire` paths are deleted too.
     """
 
     srcs: tuple[str, ...]
@@ -68,6 +68,7 @@ class Merge:
     union: frozenset[KeyPath] = frozenset()
     retire: tuple[KeyPath, ...] = ()
     cloud_srcs: tuple[str, ...] = ()
+    cloud_retire: tuple[KeyPath, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,9 @@ REGISTRY: dict[Harness, tuple[Op, ...]] = {
             ".claude/settings.json",
             union=frozenset({("permissions", "allow")}),
             cloud_srcs=("claude/settings.cloud.json",),
+            # Cloud sessions keep their own model and Claude Code's attribution, and skip the
+            # per-edit lint/type-check hooks
+            cloud_retire=(("model",), ("attribution",), ("hooks", "PostToolUse")),
             retire=(
                 ("extraKnownMarketplaces", "claude-settings-compat"),
                 ("extraKnownMarketplaces", "cursor-plugins"),
@@ -265,11 +269,15 @@ def plan_op(op: Op) -> list[Change]:
             if not dest.is_symlink() and dest.is_file() and dest.read_text() == text:
                 return []
             return [Change(dest, text, (f"{'~' if dest.exists() else '+'} {tilde(dest)}",))]
-        case Merge(srcs, _, union, retired, cloud_srcs):
+        case Merge(srcs, _, union, retired, cloud_srcs, cloud_retire):
             load, dump = FORMATS[dest.suffix]
+            if in_cloud():
+                srcs, retired = (*srcs, *cloud_srcs), (*retired, *cloud_retire)
             repo = load(render(srcs[0]))
-            for src in (*srcs[1:], *(cloud_srcs if in_cloud() else ())):
+            for src in srcs[1:]:
                 merge(repo, load(render(src)), union)
+            for path in retired:
+                retire(repo, path)
             if not dest.exists():
                 return [Change(dest, dump(repo), (f"+ {tilde(dest)}",))]
             data = load(dest.read_text())
