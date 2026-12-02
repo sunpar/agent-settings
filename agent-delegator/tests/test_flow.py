@@ -222,6 +222,7 @@ def test_bad_effort_is_rejected_before_any_work(env, repo):
         ("opencode", ["--effort", "high"], "opencode sets effort as a model variant"),
         ("opencode", ["--effort", "high", "--model", "meta/x#low"], "without a #variant"),
         ("codex", ["--effort", ""], "at least 1 character"),
+        ("claude", ["--effort", "hgih"], "claude --effort must be one of: low, medium, high, xhigh, max"),
     ]
     for runtime, extra, message in cases:
         proc = agentctl(env, "delegate", "--runtime", runtime, *extra, "Do it", cwd=repo, check=False)

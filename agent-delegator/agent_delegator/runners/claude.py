@@ -16,6 +16,8 @@ PERMISSIONS = {
     "full": ["--dangerously-skip-permissions"],
 }
 OS_SANDBOXED = {"workspace-write"}
+# The claude CLI warns about any other --effort value and runs at its default, so agentctl rejects it instead.
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
 def command(
