@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["tomlkit"]
 # ///
-"""Install this repo's agent settings into Claude Code and Codex.
+"""Install this repo's agent settings into Claude Code and Codex, plus agentctl for the delegate skill.
 
 Usage: ./install [claude|codex ...] [--dry-run]
 """
@@ -24,6 +24,7 @@ import tomlkit
 
 HOME = Path.home()
 REPO = Path(__file__).resolve().parent
+AGENTCTL = "git+ssh://git@github.com/sunpar/agent-delegator.git"
 
 type Harness = Literal["claude", "codex"]
 type KeyPath = tuple[str, ...]
@@ -412,6 +413,9 @@ def main() -> None:
             refresh_claude_pstack(claude)
         if "codex" in harnesses and (codex := shutil.which("codex")):
             refresh_codex_plugins(codex)
+        if uv := shutil.which("uv"):
+            # The delegate skill runs agentctl; reinstall it from the latest agent-delegator main.
+            subprocess.run([uv, "tool", "install", "--force", "--reinstall-package", "agent-delegator", AGENTCTL], check=True)
     if not changes:
         print("up to date")
 

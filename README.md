@@ -23,6 +23,8 @@ git pull && ./install
 - Every file it replaces or removes is copied first to `~/.local/state/agent-settings/backups/<UTC timestamp>/`.
 - After the first run, and whenever `hooks/hooks.json` changes, Codex asks you to trust the hooks again.
 
+When `uv` is on `PATH`, `./install` also installs `agentctl`, which the `delegate` skill runs, from the latest `main` of the private [agent-delegator](https://github.com/sunpar/agent-delegator) repo over SSH. A running orchestrator keeps the old code. Once `agentctl status` shows no running task, stop it with `pkill -f 'agent_delegator.cli (serve|notifier)'`; stopping it mid-task fails that task. The next `agentctl delegate`, `send`, or `runtimes` starts it again.
+
 When `claude` is on `PATH`, `./install claude` installs or updates pstack through Claude Code. When `codex` is on `PATH`, `./install codex` fetches the configured marketplace packages through Codex, including plugins installed for on-demand use. If you use the desktop app alone, open its Plugins view after installation to let Codex fetch the packages. The ChatGPT account supplies connected plugins, and the app supplies its bundled plugins. Codex applies the skill exclusions for Spotify, Google Drive, Pages, and Sites from `codex/config.toml`.
 
 To update pstack, change the pinned revision in both `plugins/.claude-plugin/marketplace.json` and `plugins/.agents/plugins/marketplace.json`.
