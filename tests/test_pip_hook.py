@@ -1,6 +1,8 @@
 import json
+import os
 import shlex
 import subprocess
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -16,18 +18,28 @@ REPO = Path(__file__).resolve().parents[1]
 )
 
 
-def run_hook(payload: str, *, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["bash", "-c", BASH_HOOK],
-        input=payload,
-        capture_output=True,
-        text=True,
-        check=check,
-    )
+def run_hook(
+    payload: str, *, check: bool = True, platform: str = "darwin"
+) -> subprocess.CompletedProcess[str]:
+    with tempfile.TemporaryDirectory() as site:
+        # Python imports sitecustomize at startup, so the hook sees this platform.
+        Path(site, "sitecustomize.py").write_text(
+            f"import sys\nsys.platform = {platform!r}\n"
+        )
+        return subprocess.run(
+            ["bash", "-c", BASH_HOOK],
+            input=payload,
+            capture_output=True,
+            text=True,
+            check=check,
+            env={**os.environ, "PYTHONPATH": site},
+        )
 
 
-def decision(command: str | list[str]) -> str | None:
-    out = run_hook(json.dumps({"tool_input": {"command": command}})).stdout
+def decision(command: str | list[str], platform: str = "darwin") -> str | None:
+    out = run_hook(
+        json.dumps({"tool_input": {"command": command}}), platform=platform
+    ).stdout
     if not out:
         return None
     result = json.loads(out)["hookSpecificOutput"]
@@ -106,6 +118,14 @@ def test_denies_timeout(command: str | list[str]) -> None:
     reason = decision(command)
     assert reason is not None
     assert reason.startswith("macOS has no timeout command")
+
+
+def test_allows_timeout_off_macos() -> None:
+    assert decision("timeout 5 sample", platform="linux") is None
+    assert decision(["timeout", "5", "sample"], platform="linux") is None
+    reason = decision("timeout 5 sample && pip install sample", platform="linux")
+    assert reason is not None
+    assert reason.startswith("Use uv, not pip")
 
 
 def test_does_not_execute_submitted_text(tmp_path: Path) -> None:

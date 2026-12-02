@@ -109,7 +109,7 @@ def submitted_commands(command: object) -> Iterator[list[str]]:
 
 
 def denial_reason(words: list[str]) -> str | None:
-    if words[0] == "timeout" and len(words) > 1:
+    if sys.platform == "darwin" and words[0] == "timeout" and len(words) > 1:
         return TIMEOUT_REASON
     if PYTHON.fullmatch(words[0]) and words[1:2] == ["-m"]:
         words = words[2:]
