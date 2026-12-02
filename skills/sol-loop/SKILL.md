@@ -60,8 +60,9 @@ If T3 tools are not listed, try one direct capability call. Outside T3, use
 a native subagent with `gpt-6.2-sol` and `high` reasoning effort and keep
 its ID. In Claude Code, use a custom subagent configured for the same preset or
 the `delegate` skill with `--runtime codex --model gpt-6.2-sol --effort high
---permissions read-only`; keep its task ID and send later rounds with
-`agentctl send`. If no route supports the preset, report the blocker.
+--permissions read-only --isolation none`, so later rounds see your fixes.
+Keep its task ID and send later rounds with `agentctl send`. If no route
+supports the preset, report the blocker.
 
 Do not edit scoped files while review runs. Wait for the notice. Do not
 poll or start a second reviewer. Timeout, error, or no reply is not
