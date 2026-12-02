@@ -33,6 +33,7 @@ class TaskRequest(BaseModel):
     instruction: str
     cwd: str
     model: str | None = None
+    effort: str | None = None
     isolation: Literal["worktree", "none"] | None = None
     permissions: Literal["read-only", "workspace-write", "full"] = "workspace-write"
     returnMode: Literal["wait", "notify"] = "notify"
@@ -107,6 +108,8 @@ def create_app(home: Path, token: str) -> FastAPI:
     async def create_task(request: TaskRequest) -> dict:
         if request.runtime not in RUNNERS:
             raise HTTPException(422, f"unknown runtime {request.runtime!r}; known: {', '.join(RUNNERS)}")
+        if request.runtime == "opencode" and request.effort and not request.model:
+            raise HTTPException(422, "opencode sets effort as a model variant; pass --model provider/model")
         task_id = f"task-{uuid.uuid4().hex[:8]}"
         prepared = await asyncio.to_thread(
             workspace.prepare, Path(request.cwd), task_id, request.isolation, home / "worktrees"
@@ -116,6 +119,7 @@ def create_app(home: Path, token: str) -> FastAPI:
                 "taskId": task_id,
                 "runtime": request.runtime,
                 "model": request.model,
+                "effort": request.effort,
                 "instruction": request.instruction,
                 "permissions": request.permissions,
                 "returnMode": request.returnMode,

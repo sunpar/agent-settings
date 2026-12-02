@@ -44,6 +44,7 @@ def delegate(args: argparse.Namespace) -> None:
         json={
             "runtime": args.runtime,
             "model": args.model,
+            "effort": args.effort,
             "instruction": instruction,
             "cwd": str(Path(args.cwd).resolve()),
             "isolation": args.isolation,
@@ -183,6 +184,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = command("delegate", delegate, "Start a task on another runtime.")
     sub.add_argument("--runtime", required=True, help="claude, codex, opencode, or muse")
     sub.add_argument("--model", help="model for the child; default is the runtime's own default")
+    sub.add_argument(
+        "--effort",
+        help="reasoning effort for the child, e.g. low, medium, high; valid levels depend on the runtime "
+        "(opencode needs --model); default is the runtime's own default",
+    )
     sub.add_argument(
         "--mode", choices=["notify", "wait"], default="notify", help="return mode (default notify)"
     )

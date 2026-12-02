@@ -115,6 +115,8 @@ class Scheduler:
         argv = runner.command(
             prompt,
             model=task["model"],
+            # Tasks stored before agentctl had --effort carry no effort key; they ran at the default.
+            effort=task.get("effort"),
             permissions=task["permissions"],
             session_id=task["childSessionId"],
             task_dir=task_dir,

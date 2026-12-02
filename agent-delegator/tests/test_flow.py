@@ -194,3 +194,26 @@ def test_muse_origin_has_pull_route_and_child_drops_its_identity(env, repo):
 
     assert task["origin"]["harness"] == "muse"
     assert agent_calls(env)[0]["inherited"] == []
+
+
+def test_effort_reaches_the_child_and_its_follow_up_turns(env, repo):
+    first = agentctl_json(
+        env, "delegate", "--runtime", "claude", "--effort", "xhigh", "--mode", "wait", "Do it", cwd=repo
+    )
+    assert first["status"] == "completed"
+
+    agentctl(env, "send", first["taskId"], "--mode", "wait", "Again")
+
+    for call in agent_calls(env):
+        assert call["argv"][call["argv"].index("--effort") + 1] == "xhigh"
+
+
+def test_opencode_effort_without_model_is_rejected_before_any_work(env, repo):
+    proc = agentctl(
+        env, "delegate", "--runtime", "opencode", "--effort", "high", "Do it", cwd=repo, check=False
+    )
+
+    assert proc.returncode != 0
+    assert "opencode sets effort as a model variant; pass --model provider/model" in proc.stderr
+    assert not Path(env["FAKE_AGENT_LOG"]).exists()
+    assert agentctl_json(env, "status") == []

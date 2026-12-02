@@ -15,13 +15,20 @@ OS_SANDBOXED = {"read-only", "workspace-write"}
 
 
 def command(
-    prompt: str, *, model: str | None, permissions: str, session_id: str | None, task_dir: Path
+    prompt: str,
+    *,
+    model: str | None,
+    effort: str | None,
+    permissions: str,
+    session_id: str | None,
+    task_dir: Path,
 ) -> list[str]:
     """Build the codex command line for one turn.
 
     Args:
         prompt (str): The turn's prompt.
         model (str | None): Model name; None uses the user's default.
+        effort (str | None): model_reasoning_effort value; None uses the user's default.
         permissions (str): One of PERMISSIONS.
         session_id (str | None): Thread to resume; None starts a new one.
         task_dir (Path): Per-task scratch directory; receives the output schema file.
@@ -40,6 +47,7 @@ def command(
         'approval_policy="never"',
         *PERMISSIONS[permissions],
         *(["--model", model] if model else []),
+        *(["-c", f"model_reasoning_effort={json.dumps(effort)}"] if effort else []),
     ]
     if session_id:
         return ["codex", "exec", "resume", *options, session_id, prompt]
