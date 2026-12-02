@@ -59,13 +59,15 @@ class Merge:
     """Deep-merge rendered REPO/srcs into the live HOME/dest, keeping keys only the live file has.
 
     Repo keys win. Lists are replaced, except at `union` paths, where missing repo items are
-    appended to the live list. Keys at `retire` paths are deleted.
+    appended to the live list. Keys at `retire` paths are deleted. In a Claude Code cloud
+    container, `cloud_srcs` merge last.
     """
 
     srcs: tuple[str, ...]
     dest: str
     union: frozenset[KeyPath] = frozenset()
     retire: tuple[KeyPath, ...] = ()
+    cloud_srcs: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -94,6 +96,7 @@ REGISTRY: dict[Harness, tuple[Op, ...]] = {
             ("claude/settings.json", "hooks/hooks.json"),
             ".claude/settings.json",
             union=frozenset({("permissions", "allow")}),
+            cloud_srcs=("claude/settings.cloud.json",),
             retire=(
                 ("extraKnownMarketplaces", "claude-settings-compat"),
                 ("extraKnownMarketplaces", "cursor-plugins"),
@@ -174,6 +177,11 @@ FORMATS: dict[str, tuple[Callable[[str], Any], Callable[[Any], str]]] = {
 
 def tilde(path: Path) -> str:
     return f"~/{path.relative_to(HOME)}"
+
+
+def in_cloud() -> bool:
+    """Claude Code cloud containers keep their egress proxy's CA in ~/.ccr before setup scripts run."""
+    return (HOME / ".ccr").is_dir()
 
 
 def render(src: str) -> str:
@@ -257,15 +265,15 @@ def plan_op(op: Op) -> list[Change]:
             if not dest.is_symlink() and dest.is_file() and dest.read_text() == text:
                 return []
             return [Change(dest, text, (f"{'~' if dest.exists() else '+'} {tilde(dest)}",))]
-        case Merge(srcs, _, union, retired):
+        case Merge(srcs, _, union, retired, cloud_srcs):
             load, dump = FORMATS[dest.suffix]
+            repo = load(render(srcs[0]))
+            for src in (*srcs[1:], *(cloud_srcs if in_cloud() else ())):
+                merge(repo, load(render(src)), union)
             if not dest.exists():
-                data = load(render(srcs[0]))
-                for src in srcs[1:]:
-                    merge(data, load(render(src)), union)
-                return [Change(dest, dump(data), (f"+ {tilde(dest)}",))]
+                return [Change(dest, dump(repo), (f"+ {tilde(dest)}",))]
             data = load(dest.read_text())
-            drift = [line for src in srcs for line in merge(data, load(render(src)), union)]
+            drift = merge(data, repo, union)
             drift += [f"{'.'.join(path)}: removed" for path in retired if retire(data, path)]
             return [Change(dest, dump(data), tuple(f"~ {tilde(dest)} {line}" for line in drift))] if drift else []
         case EnsureLines(src):
