@@ -394,13 +394,6 @@ def refresh_codex_plugins(codex: str) -> None:
             server.kill()
 
 
-def install_agentctl(uv: str) -> None:
-    """Install agentctl, which the delegate skill runs, from the latest agent-delegator main."""
-    subprocess.run(
-        [uv, "tool", "install", "--force", "--reinstall-package", "agent-delegator", AGENTCTL], check=True
-    )
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Install agent settings into Claude Code and Codex.")
     parser.add_argument("harness", nargs="*", choices=list(REGISTRY), help="harnesses to install (default: all)")
@@ -421,7 +414,8 @@ def main() -> None:
         if "codex" in harnesses and (codex := shutil.which("codex")):
             refresh_codex_plugins(codex)
         if uv := shutil.which("uv"):
-            install_agentctl(uv)
+            # The delegate skill runs agentctl; reinstall it from the latest agent-delegator main.
+            subprocess.run([uv, "tool", "install", "--force", "--reinstall-package", "agent-delegator", AGENTCTL], check=True)
     if not changes:
         print("up to date")
 

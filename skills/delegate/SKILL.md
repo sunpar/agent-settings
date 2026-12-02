@@ -58,8 +58,9 @@ A message starting with `[agentctl] Delegated task …` arrives in this session.
 3. Report to the user, or continue the same child session with
    `agentctl send <taskId> --prompt-file /tmp/followup.md`. Don't merge the branch unless the user asks.
 
-If `deliveryRoute` is `none`, this harness has no push route. If it wakes you when a background task
-finishes, as Muse Code does, run `agentctl wait <taskId> --timeout 3600` as a background task right away
+If `deliveryRoute` is `none`, or `hook` without the agentctl `asyncRewake` hook installed, nothing will
+push the result. If this harness wakes you when a background task finishes, as Muse Code and Claude Code
+do, run `agentctl wait <taskId> --timeout 3600` as a background task right away
 and treat its output as the arriving result. Otherwise run `agentctl wait <taskId> --timeout 600` when the
 user asks or when you need the result.
 
