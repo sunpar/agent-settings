@@ -232,7 +232,9 @@ def test_cloud_containers_get_cloud_settings(
             assert "model" not in settings
             assert "attribution" not in settings
             assert "PostToolUse" not in settings["hooks"]
-            assert pre_tool_commands == [shell_guard]
+            assert settings["hooks"]["PreToolUse"] == [
+                {"matcher": "Bash", "hooks": [{"type": "command", "command": shell_guard}]}
+            ]
         else:
             assert settings["disableClaudeAiConnectors"] is True
             assert settings["includeGitInstructions"] is False
