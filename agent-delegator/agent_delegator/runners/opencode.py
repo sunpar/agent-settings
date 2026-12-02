@@ -12,7 +12,13 @@ OS_SANDBOXED: set[str] = set()
 
 
 def command(
-    prompt: str, *, model: str | None, permissions: str, session_id: str | None, task_dir: Path
+    prompt: str,
+    *,
+    model: str | None,
+    effort: str | None,
+    permissions: str,
+    session_id: str | None,
+    task_dir: Path,
 ) -> list[str]:
     """Build the opencode command line for one turn.
 
@@ -22,6 +28,7 @@ def command(
     Args:
         prompt (str): The turn's prompt.
         model (str | None): provider/model; None uses the user's default.
+        effort (str | None): Model variant, sent as provider/model#effort; requires model.
         permissions (str): One of PERMISSIONS.
         session_id (str | None): Session to continue; None starts a new one.
         task_dir (Path): Per-task scratch directory (unused by this runner).
@@ -36,7 +43,7 @@ def command(
         "json",
         "--standalone",
         *PERMISSIONS[permissions],
-        *(["--model", model] if model else []),
+        *(["--model", f"{model}#{effort}" if effort else model] if model else []),
         *(["--session", session_id] if session_id else []),
         prompt,
     ]

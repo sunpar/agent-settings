@@ -19,13 +19,20 @@ OS_SANDBOXED = {"workspace-write"}
 
 
 def command(
-    prompt: str, *, model: str | None, permissions: str, session_id: str | None, task_dir: Path
+    prompt: str,
+    *,
+    model: str | None,
+    effort: str | None,
+    permissions: str,
+    session_id: str | None,
+    task_dir: Path,
 ) -> list[str]:
     """Build the claude command line for one turn.
 
     Args:
         prompt (str): The turn's prompt.
         model (str | None): Model alias or id; None uses the user's default.
+        effort (str | None): Effort level passed to --effort; None uses the user's default.
         permissions (str): One of PERMISSIONS.
         session_id (str | None): Child session to resume; None starts a new one.
         task_dir (Path): Per-task scratch directory (unused by this runner).
@@ -44,6 +51,7 @@ def command(
         json.dumps(RESULT_SCHEMA),
         *PERMISSIONS[permissions],
         *(["--model", model] if model else []),
+        *(["--effort", effort] if effort else []),
         *(["--resume", session_id] if session_id else []),
     ]
 

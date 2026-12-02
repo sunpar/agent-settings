@@ -16,13 +16,20 @@ OS_SANDBOXED = {"workspace-write"}
 
 
 def command(
-    prompt: str, *, model: str | None, permissions: str, session_id: str | None, task_dir: Path
+    prompt: str,
+    *,
+    model: str | None,
+    effort: str | None,
+    permissions: str,
+    session_id: str | None,
+    task_dir: Path,
 ) -> list[str]:
     """Build the muse command line for one turn.
 
     Args:
         prompt (str): The turn's prompt.
         model (str | None): Model id; None uses the user's default.
+        effort (str | None): Reasoning effort passed to --reasoning-effort; None uses the user's default.
         permissions (str): One of PERMISSIONS.
         session_id (str | None): Session to continue; None starts a new one.
         task_dir (Path): Per-task scratch directory; receives the output schema file.
@@ -46,6 +53,7 @@ def command(
         # must not choose it. Pair it with that endpoint's META_API_KEY or the Muse login token goes there.
         *(["--base-url", url] if (url := os.environ.get("AGENTCTL_MUSE_BASE_URL")) else []),
         *(["--model", model] if model else []),
+        *(["--reasoning-effort", effort] if effort else []),
         *(["--session-id", session_id] if session_id else []),
         prompt,
     ]

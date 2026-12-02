@@ -55,7 +55,9 @@ def test_codex_events_from_real_cli():
 
 
 def test_codex_resume_puts_options_before_thread_and_prompt(tmp_path):
-    argv = codex.command("Go", model=None, permissions="read-only", session_id="t-1", task_dir=tmp_path)
+    argv = codex.command(
+        "Go", model=None, effort=None, permissions="read-only", session_id="t-1", task_dir=tmp_path
+    )
     assert argv[:3] == ["codex", "exec", "resume"]
     assert argv[-2:] == ["t-1", "Go"]
     assert 'sandbox_mode="read-only"' in argv
@@ -133,7 +135,9 @@ def test_muse_events_from_real_cli():
 
 def test_muse_permissions_map_to_sandbox_and_tool_flags(tmp_path):
     def argv(permissions: str) -> list[str]:
-        return muse.command("Go", model=None, permissions=permissions, session_id=None, task_dir=tmp_path)
+        return muse.command(
+            "Go", model=None, effort=None, permissions=permissions, session_id=None, task_dir=tmp_path
+        )
 
     assert "--yolo" not in argv("workspace-write")
     assert {"--disable-write", "--disable-shell"} <= set(argv("read-only"))
@@ -144,10 +148,31 @@ def test_muse_permissions_map_to_sandbox_and_tool_flags(tmp_path):
 def test_muse_base_url_comes_from_the_orchestrator_environment(tmp_path, monkeypatch):
     def argv() -> list[str]:
         return muse.command(
-            "Go", model=None, permissions="workspace-write", session_id="s", task_dir=tmp_path
+            "Go", model=None, effort=None, permissions="workspace-write", session_id="s", task_dir=tmp_path
         )
 
     monkeypatch.delenv("AGENTCTL_MUSE_BASE_URL", raising=False)
     assert "--base-url" not in argv()
     monkeypatch.setenv("AGENTCTL_MUSE_BASE_URL", "http://127.0.0.1:9")
     assert argv()[-5:-1] == ["--base-url", "http://127.0.0.1:9", "--session-id", "s"]
+
+
+def test_effort_flag_per_runtime(tmp_path):
+    def argv(runner, model: str | None, effort: str | None) -> list[str]:
+        return runner.command(
+            "Go",
+            model=model,
+            effort=effort,
+            permissions="workspace-write",
+            session_id=None,
+            task_dir=tmp_path,
+        )
+
+    assert argv(claude, None, "xhigh")[-2:] == ["--effort", "xhigh"]
+    assert argv(codex, None, "high")[-3:-1] == ["-c", 'model_reasoning_effort="high"']
+    assert argv(muse, None, "max")[-3:-1] == ["--reasoning-effort", "max"]
+    assert argv(opencode, "meta/model-x", "high")[-3:-1] == ["--model", "meta/model-x#high"]
+    for runner in (claude, codex, muse):
+        assert not {"--effort", "--reasoning-effort"} & set(argv(runner, None, None))
+        assert not any("model_reasoning_effort" in arg for arg in argv(runner, None, None))
+    assert argv(opencode, "meta/model-x", None)[-3:-1] == ["--model", "meta/model-x"]
