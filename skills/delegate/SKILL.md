@@ -20,8 +20,9 @@ concurrency issues` or `/delegate claude-opus Implement the new API endpoints an
 - **Effort**: pass `--effort <level>` when the user names one ("codex at high effort") or a
   skill specifies one; otherwise omit it and the runtime uses its own default. Each runtime has its own
   levels: `agentctl` accepts `low`, `medium`, `high`, `xhigh` and `max` for Claude, `muse exec --help` lists
-  Muse's, and Codex takes `model_reasoning_effort` values from its config. For these three, an unknown
-  level fails the task instead of running at the default. OpenCode sets effort as a model variant, so it needs
+  Muse's, and Codex takes `model_reasoning_effort` values from its config. An unknown Claude, Codex or
+  Muse level never runs at the default: `agentctl` refuses a Claude one before starting a task, and Codex and Muse fail
+  the task. OpenCode sets effort as a model variant, so it needs
   `--model provider/model`; `--effort` without it is rejected.
 - **Permissions**: `workspace-write` by default. Use `read-only` for reviews and investigations that should not
   change code. Use `full` only when the user asks for it.
