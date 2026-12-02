@@ -19,27 +19,24 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def run_hook(
-    payload: str, *, check: bool = True, platform: str | None = None
+    payload: str, *, check: bool = True, platform: str = "darwin"
 ) -> subprocess.CompletedProcess[str]:
     with tempfile.TemporaryDirectory() as site:
-        env = None
-        if platform:
-            # Python imports sitecustomize at startup, so the hook sees this platform.
-            Path(site, "sitecustomize.py").write_text(
-                f"import sys\nsys.platform = {platform!r}\n"
-            )
-            env = {**os.environ, "PYTHONPATH": site}
+        # Python imports sitecustomize at startup, so the hook sees this platform.
+        Path(site, "sitecustomize.py").write_text(
+            f"import sys\nsys.platform = {platform!r}\n"
+        )
         return subprocess.run(
             ["bash", "-c", BASH_HOOK],
             input=payload,
             capture_output=True,
             text=True,
             check=check,
-            env=env,
+            env={**os.environ, "PYTHONPATH": site},
         )
 
 
-def decision(command: str | list[str], platform: str | None = None) -> str | None:
+def decision(command: str | list[str], platform: str = "darwin") -> str | None:
     out = run_hook(
         json.dumps({"tool_input": {"command": command}}), platform=platform
     ).stdout
@@ -118,7 +115,7 @@ def test_allows_other_commands(command: str | list[str]) -> None:
     ],
 )
 def test_denies_timeout(command: str | list[str]) -> None:
-    reason = decision(command, platform="darwin")
+    reason = decision(command)
     assert reason is not None
     assert reason.startswith("macOS has no timeout command")
 
