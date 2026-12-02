@@ -208,6 +208,20 @@ def test_claude_settings_merge(home: Path) -> None:
         )
 
 
+@pytest.mark.parametrize("cloud", [False, True])
+def test_cloud_containers_keep_claude_ai_connectors(
+    home: Path, tmp_path_factory: pytest.TempPathFactory, cloud: bool
+) -> None:
+    for target in (home, tmp_path_factory.mktemp("fresh")):
+        if cloud:
+            (target / ".ccr").mkdir()
+        run(target, "claude")
+        settings = json.loads((target / ".claude/settings.json").read_text())
+        assert settings["disableClaudeAiConnectors"] is (not cloud)
+        assert settings["theme"] == "dark"
+        assert run(target, "claude").strip() == "up to date"
+
+
 def test_codex_config_merge(home: Path) -> None:
     run(home)
     text = (home / ".codex/config.toml").read_text()

@@ -22,6 +22,7 @@ git pull && ./install
 - `./install claude` or `./install codex` installs one tool only.
 - Every file it replaces or removes is copied first to `~/.local/state/agent-settings/backups/<UTC timestamp>/`.
 - After the first run, and whenever `hooks/hooks.json` changes, Codex asks you to trust the hooks again.
+- In a Claude Code cloud container (detected by `~/.ccr`), `claude/settings.cloud.json` is merged over `claude/settings.json`, so cloud sessions keep claude.ai connectors on.
 
 When `uv` is on `PATH`, `./install` also installs `agentctl`, which the `delegate` skill runs, from the latest `main` of the private [agent-delegator](https://github.com/sunpar/agent-delegator) repo over SSH. A running orchestrator keeps the old code. Once `agentctl status` shows no running task, stop it with `pkill -f 'agent_delegator.cli (serve|notifier)'`; stopping it mid-task fails that task. The next `agentctl delegate`, `send`, or `runtimes` starts it again.
 
