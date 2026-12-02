@@ -202,18 +202,33 @@ def test_effort_reaches_the_child_and_its_follow_up_turns(env, repo):
     )
     assert first["status"] == "completed"
 
-    agentctl(env, "send", first["taskId"], "--mode", "wait", "Again")
+    second = json.loads(agentctl(env, "send", first["taskId"], "--mode", "wait", "Again").stdout)
 
-    for call in agent_calls(env):
-        assert call["argv"][call["argv"].index("--effort") + 1] == "xhigh"
+    assert (second["status"], second["turn"]) == ("completed", 2)
+    assert [call["argv"][call["argv"].index("--effort") + 1] for call in agent_calls(env)] == [
+        "xhigh",
+        "xhigh",
+    ]
 
 
-def test_opencode_effort_without_model_is_rejected_before_any_work(env, repo):
-    proc = agentctl(
-        env, "delegate", "--runtime", "opencode", "--effort", "high", "Do it", cwd=repo, check=False
-    )
+def test_bad_effort_is_rejected_before_any_work(env, repo):
+    def worktrees() -> str:
+        return subprocess.run(
+            ["git", "worktree", "list", "--porcelain"], cwd=repo, check=True, capture_output=True, text=True
+        ).stdout
 
-    assert proc.returncode != 0
-    assert "opencode sets effort as a model variant; pass --model provider/model" in proc.stderr
+    before = worktrees()
+    cases = [
+        ("opencode", ["--effort", "high"], "opencode sets effort as a model variant"),
+        ("opencode", ["--effort", "high", "--model", "meta/x#low"], "without a #variant"),
+        ("codex", ["--effort", ""], "at least 1 character"),
+    ]
+    for runtime, extra, message in cases:
+        proc = agentctl(env, "delegate", "--runtime", runtime, *extra, "Do it", cwd=repo, check=False)
+        assert proc.returncode == 1
+        assert "agentctl: 422: " in proc.stderr
+        assert message in proc.stderr
+
+    assert worktrees() == before
     assert not Path(env["FAKE_AGENT_LOG"]).exists()
     assert agentctl_json(env, "status") == []

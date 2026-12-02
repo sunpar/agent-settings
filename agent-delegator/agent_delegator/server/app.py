@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from agent_delegator import result
 from agent_delegator.runners import RUNNERS
@@ -33,7 +33,7 @@ class TaskRequest(BaseModel):
     instruction: str
     cwd: str
     model: str | None = None
-    effort: str | None = None
+    effort: str | None = Field(default=None, min_length=1)
     isolation: Literal["worktree", "none"] | None = None
     permissions: Literal["read-only", "workspace-write", "full"] = "workspace-write"
     returnMode: Literal["wait", "notify"] = "notify"
@@ -108,8 +108,10 @@ def create_app(home: Path, token: str) -> FastAPI:
     async def create_task(request: TaskRequest) -> dict:
         if request.runtime not in RUNNERS:
             raise HTTPException(422, f"unknown runtime {request.runtime!r}; known: {', '.join(RUNNERS)}")
-        if request.runtime == "opencode" and request.effort and not request.model:
-            raise HTTPException(422, "opencode sets effort as a model variant; pass --model provider/model")
+        if request.runtime == "opencode" and request.effort and (not request.model or "#" in request.model):
+            raise HTTPException(
+                422, "opencode sets effort as a model variant; pass --model provider/model without a #variant"
+            )
         task_id = f"task-{uuid.uuid4().hex[:8]}"
         prepared = await asyncio.to_thread(
             workspace.prepare, Path(request.cwd), task_id, request.isolation, home / "worktrees"
