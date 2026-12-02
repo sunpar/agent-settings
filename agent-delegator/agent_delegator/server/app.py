@@ -108,6 +108,10 @@ def create_app(home: Path, token: str) -> FastAPI:
     async def create_task(request: TaskRequest) -> dict:
         if request.runtime not in RUNNERS:
             raise HTTPException(422, f"unknown runtime {request.runtime!r}; known: {', '.join(RUNNERS)}")
+        if request.runtime == "claude" and request.effort and request.effort not in RUNNERS["claude"].EFFORTS:
+            raise HTTPException(
+                422, f"claude --effort must be one of: {', '.join(RUNNERS['claude'].EFFORTS)}"
+            )
         if request.runtime == "opencode" and request.effort and (not request.model or "#" in request.model):
             raise HTTPException(
                 422, "opencode sets effort as a model variant; pass --model provider/model without a #variant"
