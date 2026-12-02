@@ -27,8 +27,8 @@ If a member is unavailable, try these fallbacks in order.
 
 After these fallbacks, consider other models the harness lets you select explicitly.
 
-Before launching anyone, resolve candidates against the models the harness
-or `agentctl runtimes` can launch, and reserve a distinct canonical model ID for each reviewer in one
+Before launching anyone, resolve candidates against the harness's available
+models, plus models of runtimes that `agentctl runtimes` lists as installed, and reserve a distinct canonical model ID for each reviewer in one
 coordinator-owned roster. Aliases, reasoning settings, reviewer names and
 different prompts do not make the same model distinct. Select replacements
 from that roster centrally; delegates do not independently choose fallbacks.
@@ -37,7 +37,8 @@ In T3 Code, use `orchestrator_capabilities` to resolve IDs and `delegate_task`
 to launch the reserved models in parallel. Elsewhere, use the harness's
 subagent tools with an explicit model selection for every reviewer. When those
 tools cannot select a member's model or reasoning effort, launch it with the
-`delegate` skill (`--model`, `--effort`, `--permissions read-only`). If model
+`delegate` skill (`--model`, `--effort`, `--permissions read-only`), starting a
+fresh task each round so it reviews the current code. If model
 overrides require a fresh context, pass the task and evidence explicitly.
 Never fill a slot with an inherited, default or unknown model. Check returned
 model metadata against the reservation. When metadata is absent, use the
