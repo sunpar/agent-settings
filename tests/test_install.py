@@ -331,3 +331,27 @@ def test_fresh_home(tmp_path: Path) -> None:
     assert len(codex_config["skills"]["config"]) == 16
     assert not (tmp_path / BACKUPS).exists()
     assert run(tmp_path).strip() == "up to date"
+
+
+def test_install_refreshes_agentctl_from_github(tmp_path: Path) -> None:
+    bin_dir = tmp_path / "bin"
+    calls = tmp_path / "uv-calls"
+    write(
+        bin_dir / "uv",
+        f"#!{sys.executable}\n"
+        "import json, sys\n"
+        f"open({str(calls)!r}, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n",
+    )
+    (bin_dir / "uv").chmod(0o755)
+    home = tmp_path / "home"
+
+    assert run_installer(home, "claude", "--dry-run", path=str(bin_dir)).returncode == 0
+    assert not calls.exists()
+    run_installer(home, "claude", path=str(bin_dir)).check_returncode()
+
+    assert [json.loads(line) for line in calls.read_text().splitlines()] == [
+        [
+            "tool", "install", "--force", "--reinstall-package", "agent-delegator",
+            "git+ssh://git@github.com/sunpar/agent-delegator.git",
+        ]
+    ]
