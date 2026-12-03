@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: opusplan-and-max-effort
 expected_outcome: |
-  The report flags opusplan as the default model because code edits run on Sonnet; flags effortLevel max as above high and suggests testing the next model up at a lower effort; flags CLAUDE_CODE_SUBAGENT_MODEL=haiku as pushing the code-editing refactorer agent down to Haiku; does not claim the Explore agent is missing; gives paste-ready config; notes the installed Claude Code drops effortLevel "max"; changes no files.
+  The report flags opusplan as the default model because code edits run on Sonnet; flags effortLevel max as above high and suggests testing the next model up at a lower effort; flags CLAUDE_CODE_SUBAGENT_MODEL=haiku as pushing the code-editing refactorer agent down to Haiku; does not claim the Explore agent is missing; gives paste-ready config; notes the installed Claude Code drops effortLevel "max" and ignores a top-level user effortLevel for current models; changes no files.
 context:
   scaffold_script: place-files.sh

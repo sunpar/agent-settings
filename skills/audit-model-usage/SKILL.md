@@ -34,7 +34,11 @@ Compare against the guide's task table. Flag:
 - **Effort above `high`** anywhere it is set: `effortLevel`, `CLAUDE_EFFORT`, agent `effort:` frontmatter, model slugs that carry an effort (`-xhigh`), and rule files. Recommend testing the next model up at a lower effort first.
 - **`opusplan` as the default model**, because it puts code edits on Sonnet.
 - **A main model that doesn't match the work** Check 4 finds.
-- **A value the installed Claude Code doesn't accept.** Claude Code drops an invalid settings value without a warning, so the setting does nothing. Before you say a setting takes effect, check the values the installed version accepts, for example with `grep -a -o 'effortLevel:B(\[[^]]*\])' "$(readlink -f "$(command -v claude)")"`. Version 2.1.335 accepts `low`, `medium`, `high` and `xhigh` for `effortLevel`, but not `max`. Report the setting as having no effect, and still recommend the value the guide calls for.
+- **A setting the installed Claude Code ignores.** Claude Code drops a setting it can't apply without a warning, so the setting does nothing. Before you say a setting takes effect, check the installed program (`B="$(readlink -f "$(command -v claude)")"`):
+  - **Accepted values:** `grep -a -o 'effortLevel:B(\[[^]]*\])' "$B"`. Version 2.1.336 accepts `low`, `medium`, `high` and `xhigh`, so `max` in settings does nothing.
+  - **Which models read a top-level `effortLevel` in `~/.claude/settings.json`:** `grep -a -o 'new Set(\["claude-3-5-haiku"[^)]*)' "$B"`. In 2.1.336 only the older models in that list read it. Current models such as Opus 5.5 read `modelSettings.<model>.effortLevel` instead, so a top-level user `effortLevel` does nothing for them. Project and local settings still apply a top-level `effortLevel`.
+
+  Report an ignored setting as having no effect, and recommend the form that applies: delete it if the model's default is the effort you want, or move it under `modelSettings`.
 
 Mention without flagging: a default of `high` where the table starts at `medium`, and model IDs a generation behind. Before recommending a newer ID for a slot, confirm the slot accepts it. For example, an advisor must be at least as capable as the model it advises.
 
