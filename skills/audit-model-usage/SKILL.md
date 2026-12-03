@@ -34,6 +34,7 @@ Compare against the guide's task table. Flag:
 - **Effort above `high`** anywhere it is set: `effortLevel`, `CLAUDE_EFFORT`, agent `effort:` frontmatter, model slugs that carry an effort (`-xhigh`), and rule files. Recommend testing the next model up at a lower effort first.
 - **`opusplan` as the default model**, because it puts code edits on Sonnet.
 - **A main model that doesn't match the work** Check 4 finds.
+- **A value the installed Claude Code doesn't accept.** Claude Code drops an invalid settings value without a warning, so the setting does nothing. Before you say a setting takes effect, check the values the installed version accepts, for example with `grep -a -o 'effortLevel:B(\[[^]]*\])' "$(readlink -f "$(command -v claude)")"`. Version 2.1.335 accepts `low`, `medium`, `high` and `xhigh` for `effortLevel`, but not `max`. Report the setting as having no effect, and still recommend the value the guide calls for.
 
 Mention without flagging: a default of `high` where the table starts at `medium`, and model IDs a generation behind. Before recommending a newer ID for a slot, confirm the slot accepts it. For example, an advisor must be at least as capable as the model it advises.
 
