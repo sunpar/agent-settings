@@ -3,7 +3,7 @@
   "model": "opus[1m]",
   "effortLevel": "high",
   "alwaysThinkingEnabled": true,
-  "advisorModel": "claude-fable-5-1",
+  "advisorModel": "claude-fable-5-2",
   "promptCacheTtl": "1h",
   "subagentPromptCacheTtl": "5m",
   "env": {
@@ -13,7 +13,7 @@
     "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-sonnet-5-5",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-5-5",
     "MAX_MCP_OUTPUT_TOKENS": "40000",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_NEW_INIT": "1",
