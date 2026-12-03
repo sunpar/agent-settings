@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: haiku-remap-before-explore
+expected_outcome: |
+  The report flags that ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-sonnet-5-5 sends every model: haiku agent to Sonnet and fixes that before any model: haiku advice; flags log-scanner (read-only, no model) and the missing user-defined Explore agent; flags the pstack xhigh roles; changes no files.
+context:
+  scaffold_script: place-files.sh
