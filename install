@@ -106,6 +106,8 @@ REGISTRY: dict[Harness, tuple[Op, ...]] = {
                 ("extraKnownMarketplaces", "cursor-plugins"),
                 ("enabledPlugins", "pstack@cursor-plugins"),
                 ("enabledPlugins", "codex-advisor@claude-settings"),
+                # Claude Code ignores a top-level effortLevel in user settings for current models
+                ("effortLevel",),
                 ("outputStyle",),
                 ("spinnerTipsEnabled",),
                 ("switchModelsOnFlag",),
