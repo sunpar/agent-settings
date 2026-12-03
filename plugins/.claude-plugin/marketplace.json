@@ -10,6 +10,15 @@
       "description": "Get a second opinion from GPT-6.2 Astra via the Codex CLI before big decisions."
     },
     {
+      "name": "mattpocock-skills",
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills",
+        "sha": "5863806dd4e15c63174bee4e7515a4256792ecfa"
+      },
+      "description": "Matt Pocock's agent skills for real engineering: grilling, spec/ticket flows, TDD, code review, domain modelling and more."
+    },
+    {
       "name": "phd-skills",
       "source": "./phd-skills",
       "description": "Catch AI mistakes before they cost weeks of compute. Reproduce papers from arxiv. Debug runs evidence-first. Compare experiments at the right epoch. Launch with discipline."
