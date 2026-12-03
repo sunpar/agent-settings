@@ -344,12 +344,9 @@ def test_single_harness_leaves_other_alone(home: Path) -> None:
 
 def test_fresh_home(tmp_path: Path) -> None:
     run(tmp_path)
-    assert (
-        json.loads((tmp_path / ".claude/settings.json").read_text())["enabledPlugins"][
-            "pstack@agent-settings"
-        ]
-        is True
-    )
+    claude_plugins = json.loads((tmp_path / ".claude/settings.json").read_text())["enabledPlugins"]
+    assert claude_plugins["pstack@agent-settings"] is True
+    assert claude_plugins["mattpocock-skills@agent-settings"] is True
     codex_config = tomllib.loads((tmp_path / ".codex/config.toml").read_text())
     codex_plugins = codex_config["plugins"]
     assert set(RETIRED_CODEX_PLUGINS).isdisjoint(codex_plugins)

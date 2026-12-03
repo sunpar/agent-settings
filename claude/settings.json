@@ -121,6 +121,7 @@
     "claude-md-management@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": false,
     "fable-advisor@claude-settings": true,
+    "mattpocock-skills@agent-settings": true,
     "pstack@agent-settings": true
   },
   "extraKnownMarketplaces": {

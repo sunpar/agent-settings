@@ -4,7 +4,7 @@ Global instructions, skills, hooks, settings, and plugins for Claude Code and Co
 
 - `AGENTS.md`: global instructions for both tools (`CLAUDE.md` symlinks to it).
 - `skills/`: [tstack](https://github.com/t3dotgg/tstack) at `11e37a7` (MIT, see `skills/LICENSE-tstack`), plus local skills. Keep the locally maintained `council` override when refreshing tstack.
-- `plugins/`: the `agent-settings` local marketplace for both tools. Claude Code and Codex use the pinned [backnotprop/pstack mirror](https://github.com/backnotprop/pstack).
+- `plugins/`: the `agent-settings` local marketplace for both tools. Claude Code and Codex use the pinned [backnotprop/pstack mirror](https://github.com/backnotprop/pstack), and Claude Code also gets [Matt Pocock's skills](https://github.com/mattpocock/skills) from it.
 - `hooks/`: edit-check hooks shared by both tools.
 - `claude/`: Claude Code settings, statusline, and rules.
 - `codex/`: Codex `config.toml`, approved command rules, and the Codex catalog for public Cowork packages.
@@ -26,6 +26,6 @@ git pull && ./install
 
 When `uv` is on `PATH`, `./install` also installs `agentctl`, which the `delegate` skill runs, from the latest `main` of the private [agent-delegator](https://github.com/sunpar/agent-delegator) repo over SSH. A running orchestrator keeps the old code. Once `agentctl status` shows no running task, stop it with `pkill -f 'agent_delegator.cli (serve|notifier)'`; stopping it mid-task fails that task. The next `agentctl delegate`, `send`, or `runtimes` starts it again.
 
-When `claude` is on `PATH`, `./install claude` installs or updates pstack through Claude Code. When `codex` is on `PATH`, `./install codex` fetches the configured marketplace packages through Codex, including plugins installed for on-demand use. If you use the desktop app alone, open its Plugins view after installation to let Codex fetch the packages. The ChatGPT account supplies connected plugins, and the app supplies its bundled plugins. Codex applies the skill exclusions for Spotify, Google Drive, Pages, and Sites from `codex/config.toml`.
+When `claude` is on `PATH`, `./install claude` installs or updates pstack and Matt Pocock's skills through Claude Code. When `codex` is on `PATH`, `./install codex` fetches the configured marketplace packages through Codex, including plugins installed for on-demand use. If you use the desktop app alone, open its Plugins view after installation to let Codex fetch the packages. The ChatGPT account supplies connected plugins, and the app supplies its bundled plugins. Codex applies the skill exclusions for Spotify, Google Drive, Pages, and Sites from `codex/config.toml`.
 
-To update pstack, change the pinned revision in both `plugins/.claude-plugin/marketplace.json` and `plugins/.agents/plugins/marketplace.json`.
+To update pstack, change the pinned revision in both `plugins/.claude-plugin/marketplace.json` and `plugins/.agents/plugins/marketplace.json`. To update Matt Pocock's skills, change the pinned revision in `plugins/.claude-plugin/marketplace.json` for Claude Code and in the `mattpocock` marketplace of `codex/config.toml` for Codex.
