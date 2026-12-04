@@ -16,10 +16,12 @@
     "MAX_MCP_OUTPUT_TOKENS": "40000",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_NEW_INIT": "1",
-    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000"
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000",
+    "PSTACK_SESSION_HOOK": "off"
   },
   "permissions": {
     "allow": [],
+    "deny": ["Skill(pstack:*)"],
     "defaultMode": "auto"
   },
   "useAutoModeDuringPlan": true,

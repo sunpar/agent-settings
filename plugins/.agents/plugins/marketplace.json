@@ -33,9 +33,10 @@
     {
       "name": "pstack",
       "source": {
-        "source": "url",
-        "url": "https://github.com/backnotprop/pstack.git",
-        "sha": "0d2dc00df47d7686c94324cfe9c3444710d9f16d"
+        "source": "git-subdir",
+        "url": "https://github.com/michael-denyer/pstack-claude.git",
+        "sha": "73c70134789c5a8825e85b7f7ac27728ab8d13a7",
+        "path": "plugins/pstack"
       },
       "policy": {
         "installation": "AVAILABLE",
