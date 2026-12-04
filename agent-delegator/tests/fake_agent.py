@@ -30,6 +30,11 @@ def emit(*events: dict) -> None:
 def main() -> None:
     harness = os.environ["FAKE_HARNESS"]
     if sys.argv[1:2] == ["queue"]:
+        if (hold := os.environ.get("FAKE_QUEUE_HOLD")) and (path := Path(hold)).exists():
+            path.with_suffix(".started").touch()
+            while path.exists():
+                time.sleep(0.1)
+            sys.exit("fake queue refused the first attempt")
         with open(os.environ["FAKE_QUEUE_LOG"], "a") as log:
             log.write(json.dumps(sys.argv[1:]) + "\n")
         return

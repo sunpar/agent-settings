@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import httpx
@@ -96,8 +97,16 @@ def result(args: argparse.Namespace) -> None:
 
 def wait(args: argparse.Namespace) -> None:
     """Wait for a task's current turn to end and show its full record."""
-    task = client.wait_for(args.task_id, args.timeout)
-    show(task | {"waitTimedOut": task["status"] == "running"})
+    deadline = time.monotonic() + args.timeout
+    task = client.call("GET", f"/tasks/{args.task_id}")
+    task_id = task["taskId"]
+    with routes.delivery_lock(task_id, waiting=True) as (receipt, _):
+        task = client.wait_for(task_id, deadline - time.monotonic())
+        show(task | {"waitTimedOut": task["status"] == "running"})
+        sys.stdout.flush()
+        if task["delivery"]["state"] in ("pending", "held"):
+            # An append also covers retries if a queue attempt already holds the lock.
+            receipt.write(f"{task['turn']}\n")
 
 
 def cancel(args: argparse.Namespace) -> None:

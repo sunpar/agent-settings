@@ -47,6 +47,7 @@ class MessageRequest(BaseModel):
 
 class DeliveryUpdate(BaseModel):
     state: DeliveryState
+    turn: int | None = None
     detail: str | None = None
     attempts: int | None = None
     retryAt: float | None = None
@@ -193,10 +194,13 @@ def create_app(home: Path, token: str) -> FastAPI:
     @api.post("/tasks/{task_id}/delivery")
     async def update_delivery(task_id: str, update: DeliveryUpdate) -> dict:
         """Record a delivery attempt; `expect` makes it a compare-and-set on the current state."""
-        delivery = find(task_id)["delivery"]
+        task = find(task_id)
+        if update.turn is not None and update.turn != task["turn"]:
+            raise HTTPException(409, f"{task_id} has already moved on from turn {update.turn}")
+        delivery = task["delivery"]
         if update.expect and delivery["state"] not in update.expect:
             raise HTTPException(409, f"delivery is {delivery['state']}, not {' or '.join(update.expect)}")
-        changes = update.model_dump(exclude={"expect"}, exclude_unset=True)
+        changes = update.model_dump(exclude={"expect", "turn"}, exclude_unset=True)
         return store.update(task_id, delivery=delivery | changes | {"updatedAt": now()})
 
     app.include_router(api)
