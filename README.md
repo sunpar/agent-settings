@@ -4,7 +4,7 @@ Global instructions, skills, hooks, settings, and plugins for Claude Code and Co
 
 - `AGENTS.md`: global instructions for both tools (`CLAUDE.md` symlinks to it).
 - `skills/`: [tstack](https://github.com/t3dotgg/tstack) at `11e37a7` (MIT, see `skills/LICENSE-tstack`), plus local skills. Keep the locally maintained `council` override when refreshing tstack.
-- `plugins/`: the `agent-settings` local marketplace for both tools. Claude Code and Codex use the pinned [backnotprop/pstack mirror](https://github.com/backnotprop/pstack), and Claude Code also gets [Matt Pocock's skills](https://github.com/mattpocock/skills) from it.
+- `plugins/` holds the `agent-settings` marketplace. Both tools use the pinned [pstack-claude port](https://github.com/michael-denyer/pstack-claude). Claude Code also gets [Matt Pocock's skills](https://github.com/mattpocock/skills) from this marketplace.
 - `hooks/`: edit-check hooks shared by both tools.
 - `claude/`: Claude Code settings, statusline, and rules.
 - `codex/`: Codex `config.toml`, approved command rules, and the Codex catalog for public Cowork packages.

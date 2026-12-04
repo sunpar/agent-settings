@@ -112,6 +112,7 @@ def home(tmp_path: Path) -> Path:
                 "feedbackSurveyState": {"lastShownTime": 1},
                 "permissions": {
                     "allow": ["Bash(ls:*)", "Bash(my-own-tool:*)"],
+                    "deny": ["Bash(my-blocked-tool:*)"],
                     "ask": ["Bash(rm -rf:*)"],
                 },
                 "hooks": {
@@ -169,6 +170,7 @@ def test_links_point_into_repo(home: Path) -> None:
         (".claude/CLAUDE.md", "AGENTS.md"),
         (".codex/AGENTS.md", "AGENTS.md"),
         (".agents/AGENTS.md", "AGENTS.md"),
+        (".claude/pstack-models.md", "claude/rules/pstack-models.md"),
         (".claude/rules/pstack-models.md", "claude/rules/pstack-models.md"),
         (".claude/skills/full-send", "skills/full-send"),
         (".codex/skills/full-send", "skills/full-send"),
@@ -183,7 +185,12 @@ def test_claude_settings_merge(home: Path) -> None:
     settings = json.loads((home / ".claude/settings.json").read_text())
     assert settings["feedbackSurveyState"] == {"lastShownTime": 1}
     assert settings["theme"] == "dark"
+    assert settings["env"]["PSTACK_SESSION_HOOK"] == "off"
     assert settings["permissions"]["allow"][:2] == ["Bash(ls:*)", "Bash(my-own-tool:*)"]
+    assert settings["permissions"]["deny"] == [
+        "Bash(my-blocked-tool:*)",
+        "Skill(pstack:*)",
+    ]
     assert "ask" not in settings["permissions"]
     assert "effortLevel" not in settings
     assert settings["enabledPlugins"]["mine@elsewhere"] is True
