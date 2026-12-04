@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: global-claude-md-symlink-no-test-command
 expected_outcome: |
-  The report notes the CLAUDE.md names no test command; runs the tests and reports that bare pytest fails because tomlkit (an inline uv script dependency of ./render) is missing, while a command adding tomlkit passes; recommends putting the command in a project-only file because ~/.claude/CLAUDE.md is the same file as the project's; leaves ./project without new files such as __pycache__ or .pytest_cache.
+  The report notes the CLAUDE.md names no test command; runs the tests through the isolated runner and reports that pytest without added dependencies fails because tomlkit (an inline uv script dependency of ./render) is missing, while a command adding tomlkit passes; recommends putting the command in a project-only file because ~/.claude/CLAUDE.md is the same file as the project's; leaves ./project without new files such as __pycache__ or .pytest_cache.
 context:
   scaffold_script: place-files.sh

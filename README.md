@@ -33,7 +33,7 @@ To update pstack, change the pinned revision in both `plugins/.claude-plugin/mar
 
 ## Run the model audit evals
 
-Use Claude Code and `jq` to compare one run per case with and without the skill. The eval grades the answers. For every case, including the CLAUDE.md symlink case, `check-fixtures.sh` compares both fixture trees for additions, deletions, and changes to file contents or symlink targets. Both commands must pass.
+On macOS, use Claude Code, `jq`, `rsync`, and `uv` to compare one run per case with and without the skill. Both arms can invoke a fixture runner that executes Python 3.12 checks under a separate write sandbox. The eval grades the answers. For every case, including the CLAUDE.md symlink case, `check-fixtures.sh` compares both fixture trees for additions, deletions, and changes to file contents or symlink targets. Both commands must pass.
 
 ```bash
 audit_results=$(mktemp -d)

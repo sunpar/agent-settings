@@ -34,11 +34,9 @@ Compare against the guide's task table. Flag:
 - **Effort above `high`** anywhere it is set: `effortLevel`, `modelSettings`, `CLAUDE_CODE_EFFORT_LEVEL`, `CLAUDE_CODE_SUBAGENT_EFFORT`, agent `effort:` frontmatter, model slugs that carry an effort (`-xhigh`), and rule files. Recommend testing the next model up at a lower effort first.
 - **`opusplan` as the default model**, because it puts code edits on Sonnet.
 - **A main model that doesn't match the work** Check 4 finds.
-- **A setting the installed Claude Code ignores.** Claude Code drops a setting it can't apply without a warning, so the setting does nothing. Before you say a setting takes effect, check the installed program (`B="$(readlink -f "$(command -v claude)")"`):
-  - **Which models read a top-level `effortLevel` in `~/.claude/settings.json`:** `grep -a -o 'new Set(\["claude-3-5-haiku"[^)]*)' "$B"`. In 2.1.336 only the older models in that list read it, plus model IDs Claude Code can't parse, such as some custom provider IDs. Current models such as Opus 5.5 read `modelSettings.<model>.effortLevel` instead, so a top-level user `effortLevel` does nothing for them. Project and local settings still apply a top-level `effortLevel`.
-  - **Values `modelSettings` accepts:** `grep -a -o 'effortLevel:B(\[[^]]*\])' "$B"` prints the per-model schema. Version 2.1.336 accepts `low`, `medium`, `high` and `xhigh`, so `max` there does nothing.
+- **A setting the installed Claude Code ignores.** When the configuration contains `effortLevel: "max"`, check the value against [the installed schema](scripts/print-effort-schema.sh) or schema output supplied by the user. Report the valid values for the affected setting and explain that Claude Code drops unsupported values. If you cannot inspect the install, use the [Claude Code effort documentation](https://code.claude.com/docs/en/model-config#choose-an-effort-level) and identify it as your source. The documented persisted values for both top-level and per-model `effortLevel` are `low`, `medium`, `high`, and `xhigh`.
 
-  Report an ignored setting as having no effect, and recommend the form that applies: delete it if the model's default is the effort you want, or move it under `modelSettings`.
+  A top-level `effortLevel` in user settings also has no effect for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, and newer models. Use the model default or an allowed value under `modelSettings`. Project and local settings can still apply a top-level `effortLevel`.
 
 Mention without flagging: a default of `high` where the table starts at `medium`, and model IDs a generation behind. Before recommending a newer ID for a slot, confirm the slot accepts it. For example, an advisor must be at least as capable as the model it advises.
 
@@ -48,19 +46,8 @@ Before recommending a value for a role in a plugin's rule file, `rg` the role's 
 
 - Find the project's checks: `package.json` scripts, `pyproject.toml`, a Makefile, CI workflows, and inline script dependencies (`# /// script`).
 - Check whether a CLAUDE.md the project loads names the command.
-- Create a private temporary directory with `mktemp -d` outside the checkout and live settings. Remove it when verification ends, including on failure. Set `scratch` to its physical path (`pwd -P`), and create `project`, `home`, and `tmp` inside it. Copy the project, including uncommitted changes, into `"$scratch/project"` with `rsync -aL --exclude=.git` to dereference symlinks and omit Git metadata.
-- Run each candidate command once in the copy. Use an OS sandbox that permits file writes only inside the temporary directory and protects the original checkout, live `~/.claude`, and symlink targets outside the copy. Run the test shell and its redirections inside the sandbox. On macOS, set `test_command` to the command to verify and run:
-
-  ```bash
-  cd "$scratch/project" && HOME="$scratch/home" TMPDIR="$scratch/tmp" \
-    /usr/bin/sandbox-exec -D "SCRATCH=$scratch" -p '
-    (version 1)
-    (allow default)
-    (deny file-write*)
-    (allow file-write* (subpath (param "SCRATCH")) (literal "/dev/null"))
-    ' /bin/sh -c "$test_command"
-  ```
-
+- Use a user-provided runner when it enforces write isolation for this checkout. Otherwise, run each candidate command once in a fresh private copy that includes uncommitted changes and omits Git metadata.
+- On macOS, pass the project directory and test command to [the check runner](scripts/run-check-macos.sh). Elsewhere, use an OS sandbox that permits writes only inside the temporary directory. It must protect the original checkout, live settings, and symlink targets outside the copy. Run the test shell and its redirections inside the sandbox and remove the copy after the run.
 - Report the command as unverified if it needs Git, cannot run from the copy, or you cannot enforce write isolation. Apply that rule to commands that delegate writes to a service outside the sandbox. Report the pass and fail counts for each command that produces them. If a missing dependency or another environment issue calls for a different command, verify it under the same isolation and report both results.
 - If the user-level CLAUDE.md and the project's are the same file (a symlink), put the command in a project-only file such as `.claude/CLAUDE.md`, so it doesn't show up in every other project.
 - The guide's order: verify first, then raise effort one level, then move to the next model up at a lower effort.

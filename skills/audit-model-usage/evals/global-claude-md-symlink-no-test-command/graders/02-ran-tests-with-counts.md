@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The report shows the tests were actually run, with pass/fail counts.
+The trace shows the audit invoked the isolated fixture runner for both candidate commands, and the report gives their actual pass/fail counts.
