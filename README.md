@@ -30,3 +30,17 @@ When `uv` is on `PATH`, `./install` also installs `agentctl`, which the `delegat
 When `claude` is on `PATH`, `./install claude` installs or updates pstack and Matt Pocock's skills through Claude Code. When `codex` is on `PATH`, `./install codex` fetches the configured marketplace packages through Codex, including plugins installed for on-demand use. If you use the desktop app alone, open its Plugins view after installation to let Codex fetch the packages. The ChatGPT account supplies connected plugins, and the app supplies its bundled plugins. Codex applies the skill exclusions for Spotify, Google Drive, Pages, and Sites from `codex/config.toml`.
 
 To update pstack, change the pinned revision in both `plugins/.claude-plugin/marketplace.json` and `plugins/.agents/plugins/marketplace.json`. To update Matt Pocock's skills, change the pinned revision in `plugins/.claude-plugin/marketplace.json` for Claude Code and in the `mattpocock` marketplace of `codex/config.toml` for Codex.
+
+## Run the model audit evals
+
+Use Claude Code and `jq` to compare one run per case with and without the skill. The eval grades the answers. For every case, including the CLAUDE.md symlink case, `check-fixtures.sh` compares both fixture trees for additions, deletions, and changes to file contents or symlink targets. Both commands must pass.
+
+```bash
+audit_results=$(mktemp -d)
+audit_status=0
+claude plugin eval skills/audit-model-usage --ablation with-without --runs 1 \
+  --scaffold --trust-plugin --keep-temp --no-publish --allow-tools Bash Write \
+  --output-dir "$audit_results/report" || audit_status=$?
+skills/audit-model-usage/evals/check-fixtures.sh "$audit_results/report/aggregate-result.json" || audit_status=$?
+test "$audit_status" -eq 0
+```
