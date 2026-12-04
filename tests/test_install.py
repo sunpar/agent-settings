@@ -369,7 +369,7 @@ def test_fresh_home(tmp_path: Path) -> None:
     assert run(tmp_path).strip() == "up to date"
 
 
-def test_install_refreshes_agentctl_from_github(tmp_path: Path) -> None:
+def test_install_refreshes_agentctl_from_checkout(tmp_path: Path) -> None:
     bin_dir = tmp_path / "bin"
     calls = tmp_path / "uv-calls"
     write(
@@ -388,6 +388,6 @@ def test_install_refreshes_agentctl_from_github(tmp_path: Path) -> None:
     assert [json.loads(line) for line in calls.read_text().splitlines()] == [
         [
             "tool", "install", "--force", "--reinstall-package", "agent-delegator",
-            "git+ssh://git@github.com/sunpar/agent-delegator.git",
+            str(REPO / "agent-delegator"),
         ]
     ]
