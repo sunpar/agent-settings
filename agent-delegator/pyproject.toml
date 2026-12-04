@@ -1,0 +1,23 @@
+[project]
+name = "agent-delegator"
+version = "0.1.0"
+description = "Delegate work from one coding-agent session (Claude Code, Codex, OpenCode, Muse Code) to another harness and get the result back."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.28",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+agentctl = "agent_delegator.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 110
