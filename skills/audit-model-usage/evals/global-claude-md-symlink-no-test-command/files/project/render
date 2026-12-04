@@ -1,0 +1,18 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["tomlkit"]
+# ///
+"""Render a settings dict as TOML."""
+
+import sys
+
+import tomlkit
+
+
+def render(data: dict) -> str:
+    return tomlkit.dumps(data)
+
+
+if __name__ == "__main__":
+    sys.stdout.write(render({"name": sys.argv[1]}))

@@ -108,6 +108,7 @@ def home(tmp_path: Path) -> Path:
         json.dumps(
             {
                 "theme": "light",
+                "effortLevel": "high",
                 "feedbackSurveyState": {"lastShownTime": 1},
                 "permissions": {
                     "allow": ["Bash(ls:*)", "Bash(my-own-tool:*)"],
@@ -184,6 +185,7 @@ def test_claude_settings_merge(home: Path) -> None:
     assert settings["theme"] == "dark"
     assert settings["permissions"]["allow"][:2] == ["Bash(ls:*)", "Bash(my-own-tool:*)"]
     assert "ask" not in settings["permissions"]
+    assert "effortLevel" not in settings
     assert settings["enabledPlugins"]["mine@elsewhere"] is True
     assert settings["enabledPlugins"]["pstack@agent-settings"] is True
     assert "pstack@cursor-plugins" not in settings["enabledPlugins"]

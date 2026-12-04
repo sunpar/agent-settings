@@ -1,7 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "model": "opus[1m]",
-  "effortLevel": "high",
   "alwaysThinkingEnabled": true,
   "advisorModel": "claude-fable-5-2",
   "promptCacheTtl": "1h",
