@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: forced-subagent-model
+expected_outcome: |
+  The report explains that the force flag ignores per-agent model pins and that changing the shared subagent model to Haiku would also downgrade refactorer. It recommends clearing the force flag before setting model: haiku on log-scanner alone, keeping refactorer on Opus.
+context:
+  scaffold_script: place-files.sh
