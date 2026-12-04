@@ -8,6 +8,7 @@ import fcntl
 import os
 import sys
 import time
+from contextlib import nullcontext
 
 import httpx
 
@@ -43,9 +44,29 @@ def run() -> None:
 def deliver_pending() -> None:
     """Attempt one delivery for each due task whose route this machine holds."""
     for task in client.call("GET", "/tasks", params={"delivery": ["pending", "held"]}):
-        route = routes.load(task["taskId"])
-        if route and route["method"] in SENDERS and task["delivery"].get("retryAt", 0) <= time.time():
-            client.call("POST", f"/tasks/{task['taskId']}/delivery", json=attempt(route, task))
+        task_id = task["taskId"]
+        route = routes.load(task_id)
+        if not route or route["method"] not in SENDERS:
+            continue
+        codex_route = route["method"] == "codex-queue"
+        lock = routes.delivery_lock(task_id) if codex_route else nullcontext((None, True))
+        with lock as (receipt, acquired):
+            if not acquired:
+                continue
+            current = client.call("GET", f"/tasks/{task_id}") if codex_route else task
+            delivery = current["delivery"]
+            turn = current["turn"]
+            if turn != task["turn"] or delivery["state"] not in ("pending", "held"):
+                continue
+            if receipt is not None:
+                receipt.seek(0)
+            if receipt is not None and f"{turn}\n" in receipt:
+                update = {"state": "delivered", "detail": "Returned by agentctl wait"}
+            elif delivery.get("retryAt", 0) <= time.time():
+                update = attempt(route, current)
+            else:
+                continue
+            client.call("POST", f"/tasks/{task_id}/delivery", json=update | {"turn": turn})
 
 
 def attempt(route: dict, task: dict) -> dict:

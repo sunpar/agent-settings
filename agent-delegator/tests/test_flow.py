@@ -1,11 +1,17 @@
+import fcntl
 import json
+import os
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 from pathlib import Path
 
 from conftest import agentctl, agentctl_json, poll
+
+from agent_delegator import client, paths
+from agent_delegator.delivery import notifier
 
 
 def agent_calls(env: dict) -> list[dict]:
@@ -66,6 +72,99 @@ def test_notify_queues_result_into_codex_thread(env, repo):
     assert queued[:3] == ["queue", "--thread", "parent-thread"]
     assert started["taskId"] in queued[-1]
     assert agent_calls(env)[0]["inherited"] == []
+
+
+def test_wait_consumes_codex_notification_only_when_it_returns_a_result(env, repo, monkeypatch):
+    parent = env | {"CODEX_THREAD_ID": "parent-thread"}
+    home = Path(env["AGENTCTL_HOME"])
+    with (home / "notifier.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        broken = agentctl_json(parent, "delegate", "--runtime", "muse", "Broken output", cwd=repo)
+        read_fd, write_fd = os.pipe()
+        os.close(read_fd)
+        with os.fdopen(write_fd, "wb") as closed_pipe:
+            interrupted = subprocess.run(
+                [sys.executable, "-m", "agent_delegator.cli", "wait", broken["taskId"]],
+                env=parent,
+                stdout=closed_pipe,
+                stderr=subprocess.PIPE,
+                timeout=10,
+            )
+        assert interrupted.returncode != 0
+        assert agentctl_json(parent, "result", broken["taskId"])["delivery"]["state"] == "pending"
+
+        first = agentctl_json(parent, "delegate", "--runtime", "muse", "First", cwd=repo)
+        poll(
+            lambda: agentctl_json(parent, "result", first["taskId"]),
+            lambda task: task["status"] == "completed",
+        )
+
+        call = client.call
+
+        def wait_after_poll(method, path, **kwargs):
+            snapshot = call(method, path, **kwargs)
+            if path == "/tasks":
+                [pending] = [task for task in snapshot if task["taskId"] == first["taskId"]]
+                assert pending["delivery"]["state"] == "pending"
+                route = home / "routes" / f"{first['taskId']}.json"
+                unpublished = route.rename(route.with_suffix(".tmp"))
+                try:
+                    result = agentctl_json(parent, "wait", first["taskId"])
+                finally:
+                    unpublished.rename(route)
+                assert (result["status"], result["waitTimedOut"]) == ("completed", False)
+            return snapshot
+
+        with monkeypatch.context() as patch:
+            patch.setenv("PATH", env["PATH"])
+            patch.setenv("FAKE_QUEUE_LOG", env["FAKE_QUEUE_LOG"])
+            patch.setattr(paths, "HOME", home)
+            patch.setattr(paths, "URL", env["AGENTCTL_URL"])
+            patch.setattr(client, "call", wait_after_poll)
+            notifier.deliver_pending()
+
+    hold = Path(env["FAKE_AGENT_HOLD"])
+    hold.touch()
+    second = agentctl_json(parent, "delegate", "--runtime", "muse", "Second", cwd=repo)
+    timed_out = agentctl_json(parent, "wait", second["taskId"], "--timeout", "0")
+    assert (timed_out["status"], timed_out["waitTimedOut"]) == ("running", True)
+    hold.unlink()
+    poll(
+        lambda: agentctl_json(parent, "result", second["taskId"]),
+        lambda task: task["delivery"]["state"] == "delivered",
+    )
+
+    queued = [json.loads(line)[-1] for line in Path(env["FAKE_QUEUE_LOG"]).read_text().splitlines()]
+    assert len(queued) == 2
+    assert all(first["taskId"] not in message for message in queued)
+    assert broken["taskId"] in queued[0]
+    assert second["taskId"] in queued[1]
+
+
+def test_wait_returns_promptly_during_a_codex_attempt_and_suppresses_retry(env, repo, tmp_path):
+    hold = tmp_path / "queue-hold"
+    hold.touch()
+    parent = env | {"CODEX_THREAD_ID": "parent-thread", "FAKE_QUEUE_HOLD": str(hold)}
+    started = agentctl_json(parent, "delegate", "--runtime", "muse", "Finish", cwd=repo)
+    try:
+        poll(hold.with_suffix(".started").exists, bool)
+        waited = subprocess.run(
+            [sys.executable, "-m", "agent_delegator.cli", "wait", started["taskId"], "--timeout", "0"],
+            env=parent,
+            capture_output=True,
+            check=True,
+            timeout=5,
+        )
+        assert json.loads(waited.stdout)["status"] == "completed"
+    finally:
+        hold.unlink()
+    task = poll(
+        lambda: agentctl_json(parent, "result", started["taskId"]),
+        lambda task: task["delivery"]["state"] == "delivered",
+        timeout=10,
+    )
+    assert task["delivery"]["detail"] == "Returned by agentctl wait"
+    assert not Path(env["FAKE_QUEUE_LOG"]).exists()
 
 
 def test_notify_posts_into_claude_socket(env, repo):

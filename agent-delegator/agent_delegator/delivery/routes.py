@@ -5,8 +5,14 @@ Claude's inbox token. Routes live only on the origin machine; the orchestrator s
 session id.
 """
 
+import fcntl
 import json
 import socket
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import TextIO
 
 from agent_delegator import paths
 
@@ -56,18 +62,48 @@ def route_for(origin: dict, env: dict, claude_method: str | None = None) -> dict
     return {"method": "none"}
 
 
+def _route_path(task_id: str) -> Path:
+    return paths.HOME / "routes" / f"{task_id}.json"
+
+
+@contextmanager
+def delivery_lock(
+    task_id: str, *, waiting: bool = False, timeout: float = 0
+) -> Iterator[tuple[TextIO, bool]]:
+    """Open the append-only receipts and report whether the lock was acquired in time."""
+    paths.ensure_home()
+    path = _route_path(task_id).with_suffix(".waited")
+    path.parent.mkdir(mode=0o700, exist_ok=True)
+    path.touch(mode=0o600)
+    deadline = time.monotonic() + timeout
+    operation = (fcntl.LOCK_SH if waiting else fcntl.LOCK_EX) | fcntl.LOCK_NB
+    with path.open("a+") as receipt:
+        while True:
+            try:
+                fcntl.flock(receipt, operation)
+            except BlockingIOError:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    yield receipt, False
+                    return
+                time.sleep(min(remaining, 0.05))
+            else:
+                yield receipt, True
+                return
+
+
 def save(task_id: str, route: dict) -> None:
     """Write a task's route where only this user can read it."""
-    directory = paths.ensure_home() / "routes"
-    directory.mkdir(mode=0o700, exist_ok=True)
-    path = directory / f"{task_id}.json"
+    paths.ensure_home()
+    path = _route_path(task_id)
+    path.parent.mkdir(mode=0o700, exist_ok=True)
     path.touch(mode=0o600)
     path.write_text(json.dumps(route))
 
 
 def load(task_id: str) -> dict | None:
     """Return a task's route, or None if this machine did not delegate it."""
-    path = paths.HOME / "routes" / f"{task_id}.json"
+    path = _route_path(task_id)
     return json.loads(path.read_text()) if path.exists() else None
 
 
