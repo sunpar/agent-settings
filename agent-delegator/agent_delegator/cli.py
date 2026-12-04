@@ -100,7 +100,7 @@ def wait(args: argparse.Namespace) -> None:
     deadline = time.monotonic() + args.timeout
     task = client.call("GET", f"/tasks/{args.task_id}")
     task_id = task["taskId"]
-    with routes.delivery_lock(task_id, waiting=True, timeout=deadline - time.monotonic()) as (receipt, _):
+    with routes.delivery_lock(task_id, waiting=True) as (receipt, _):
         task = client.wait_for(task_id, deadline - time.monotonic())
         show(task | {"waitTimedOut": task["status"] == "running"})
         sys.stdout.flush()

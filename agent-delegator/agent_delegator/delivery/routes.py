@@ -8,7 +8,6 @@ session id.
 import fcntl
 import json
 import socket
-import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -67,29 +66,20 @@ def _route_path(task_id: str) -> Path:
 
 
 @contextmanager
-def delivery_lock(
-    task_id: str, *, waiting: bool = False, timeout: float = 0
-) -> Iterator[tuple[TextIO, bool]]:
-    """Open the append-only receipts and report whether the lock was acquired in time."""
+def delivery_lock(task_id: str, *, waiting: bool = False) -> Iterator[tuple[TextIO, bool]]:
+    """Open the append-only receipts and try to lock them without blocking."""
     paths.ensure_home()
     path = _route_path(task_id).with_suffix(".waited")
     path.parent.mkdir(mode=0o700, exist_ok=True)
     path.touch(mode=0o600)
-    deadline = time.monotonic() + timeout
     operation = (fcntl.LOCK_SH if waiting else fcntl.LOCK_EX) | fcntl.LOCK_NB
     with path.open("a+") as receipt:
-        while True:
-            try:
-                fcntl.flock(receipt, operation)
-            except BlockingIOError:
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    yield receipt, False
-                    return
-                time.sleep(min(remaining, 0.05))
-            else:
-                yield receipt, True
-                return
+        try:
+            fcntl.flock(receipt, operation)
+        except BlockingIOError:
+            yield receipt, False
+        else:
+            yield receipt, True
 
 
 def save(task_id: str, route: dict) -> None:

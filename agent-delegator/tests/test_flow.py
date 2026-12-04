@@ -149,7 +149,7 @@ def test_wait_returns_promptly_during_a_codex_attempt_and_suppresses_retry(env, 
     try:
         poll(hold.with_suffix(".started").exists, bool)
         waited = subprocess.run(
-            [sys.executable, "-m", "agent_delegator.cli", "wait", started["taskId"], "--timeout", "0"],
+            [sys.executable, "-m", "agent_delegator.cli", "wait", started["taskId"]],
             env=parent,
             capture_output=True,
             check=True,
