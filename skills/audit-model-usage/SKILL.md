@@ -13,30 +13,30 @@ Read https://claude.dev/blog/which-claude-model-should-you-build-with. If the fe
 
 ## Inventory the setup
 
-- **Settings:** `~/.claude/settings.json`, each project's `.claude/settings.json` and `.claude/settings.local.json`, and managed settings. Record `model`, `effortLevel`, `advisorModel`, and every model variable in `env`: `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL`.
-- **Where settings come from:** if a file is a symlink or is rendered by an installer (dotfiles, an `install` script), recommend edits in the source and check how the installer merges. A key deleted from the source can survive in the live file, so replace a bad value instead of deleting it. Look for the same variable in other harness configs the repo installs, such as Codex's `shell_environment_policy`.
+- **Settings:** `~/.claude/settings.json`, each project's `.claude/settings.json` and `.claude/settings.local.json`, and managed settings. Record `model`, `effortLevel`, `advisorModel`, and every model and effort variable in `env`: `ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL`, `CLAUDE_CODE_EFFORT_LEVEL`, `CLAUDE_CODE_SUBAGENT_EFFORT`.
+- **Where settings come from:** if a file is a symlink or is rendered by an installer (dotfiles, an `install` script), recommend edits in the source and check how the installer merges. A key deleted from the source can survive in the live file. Replace a bad value, or, to remove a key (such as an ignored `effortLevel`), also add it to the installer's list of retired keys. Look for the same variable in other harness configs the repo installs, such as Codex's `shell_environment_policy`.
 - **Subagents:** `~/.claude/agents/`, `.claude/agents/` in each project, and the `agents/` folder of every plugin enabled in `enabledPlugins` (under `~/.claude/plugins/cache/`). Record each agent's `name`, `model`, `effort`, and `tools`.
 - **Rule files that choose subagent models:** for example `~/.claude/rules/*.md`, such as pstack's `pstack-models.md`.
 - **CLAUDE.md layers:** `~/.claude/CLAUDE.md`, the project's `CLAUDE.md` and `.claude/CLAUDE.md`, and the target of each symlink.
-- **Shell:** `env` and the login shell's rc files, for `CLAUDE_CODE_SUBAGENT_MODEL`. In a cloud or remote session this shell is not the user's machine: say so, and give a one-line command to run there.
+- **Shell:** `env` and the login shell's rc files, for the same model and effort variables. A settings `env` entry overrides the same shell variable, while a variable such as `ANTHROPIC_MODEL` overrides the settings `model` field. Name the source that supplies each effective value, so the user edits the right file. In a cloud or remote session this shell is not the user's machine: say so, and give a one-line command to run there.
 
 ## Check 1: subagents on the wrong model
 
-- **Search-only agents with no model.** An agent that only searches files, reads logs, or runs tests (read tools plus Bash, a description that says find, read, or report) and sets no `model` runs on the main model. Recommend `model: haiku`.
+- **Search-only agents with no model.** An agent that only searches files, reads logs, or runs tests (read tools plus Bash, a description that says find, read, or report) and sets no `model` runs on the main model, or on `CLAUDE_CODE_SUBAGENT_MODEL` when that is set. Work out the model it actually runs on first, and recommend a change only when it moves the agent to Haiku. When `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is set, the agent's own `model` is ignored, and pointing the variable at Haiku would also move code-editing agents: recommend clearing the flag and adding `model: haiku`. If the user can't clear it, such as when managed settings set it, say the agent can't be tuned on its own.
 - **No Explore agent of the user's own.** The built-in Explore runs on the session's model. If there is no user-defined agent named `Explore` with `model: haiku`, flag it and give the file content and its path. If an installer manages the agents folder, name the line to add there.
-- **Alias remaps.** An `ANTHROPIC_DEFAULT_HAIKU_MODEL` that names a Sonnet or Opus ID moves every `model: haiku` agent up a tier; Sonnet costs 20 times Haiku's input price. Check this before recommending any `model: haiku` fix, because that fix does nothing until the remap is gone. Check the Sonnet and Opus variables the same way.
-- **The reverse direction.** Agents that edit code or make judgment calls should stay on the main model. Check `CLAUDE_CODE_SUBAGENT_MODEL` in the settings `env` blocks and the shell only. If it names a small model, it pushes those agents down too.
+- **Alias remaps.** An `ANTHROPIC_DEFAULT_HAIKU_MODEL` that names a Sonnet or Opus ID moves every `model: haiku` agent up a tier; Sonnet costs 20 times Haiku's price for prompts up to 100K tokens, and 4 times above that. Check this before recommending any `model: haiku` fix, because that fix does nothing until the remap is gone. Check the Sonnet and Opus variables the same way.
+- **The reverse direction.** Agents that edit code or make judgment calls should stay on the main model. Check `CLAUDE_CODE_SUBAGENT_MODEL` in the settings `env` blocks and the shell only. If it names a small model, it pushes down agents that set no `model`, and every agent when `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is set. An agent with its own `model` keeps it otherwise.
 
 ## Check 2: model or effort that doesn't fit the work
 
 Compare against the guide's task table. Flag:
 
-- **Effort above `high`** anywhere it is set: `effortLevel`, `CLAUDE_EFFORT`, agent `effort:` frontmatter, model slugs that carry an effort (`-xhigh`), and rule files. Recommend testing the next model up at a lower effort first.
+- **Effort above `high`** anywhere it is set: `effortLevel`, `modelSettings`, `CLAUDE_CODE_EFFORT_LEVEL`, `CLAUDE_CODE_SUBAGENT_EFFORT`, agent `effort:` frontmatter, model slugs that carry an effort (`-xhigh`), and rule files. Recommend testing the next model up at a lower effort first.
 - **`opusplan` as the default model**, because it puts code edits on Sonnet.
 - **A main model that doesn't match the work** Check 4 finds.
 - **A setting the installed Claude Code ignores.** Claude Code drops a setting it can't apply without a warning, so the setting does nothing. Before you say a setting takes effect, check the installed program (`B="$(readlink -f "$(command -v claude)")"`):
-  - **Accepted values:** `grep -a -o 'effortLevel:B(\[[^]]*\])' "$B"`. Version 2.1.336 accepts `low`, `medium`, `high` and `xhigh`, so `max` in settings does nothing.
-  - **Which models read a top-level `effortLevel` in `~/.claude/settings.json`:** `grep -a -o 'new Set(\["claude-3-5-haiku"[^)]*)' "$B"`. In 2.1.336 only the older models in that list read it. Current models such as Opus 5.5 read `modelSettings.<model>.effortLevel` instead, so a top-level user `effortLevel` does nothing for them. Project and local settings still apply a top-level `effortLevel`.
+  - **Which models read a top-level `effortLevel` in `~/.claude/settings.json`:** `grep -a -o 'new Set(\["claude-3-5-haiku"[^)]*)' "$B"`. In 2.1.336 only the older models in that list read it, plus model IDs Claude Code can't parse, such as some custom provider IDs. Current models such as Opus 5.5 read `modelSettings.<model>.effortLevel` instead, so a top-level user `effortLevel` does nothing for them. Project and local settings still apply a top-level `effortLevel`.
+  - **Values `modelSettings` accepts:** `grep -a -o 'effortLevel:B(\[[^]]*\])' "$B"` prints the per-model schema. Version 2.1.336 accepts `low`, `medium`, `high` and `xhigh`, so `max` there does nothing.
 
   Report an ignored setting as having no effect, and recommend the form that applies: delete it if the model's default is the effort you want, or move it under `modelSettings`.
 
@@ -48,7 +48,7 @@ Before recommending a value for a role in a plugin's rule file, `rg` the role's 
 
 - Find the project's checks: `package.json` scripts, `pyproject.toml`, a Makefile, CI workflows, and inline script dependencies (`# /// script`).
 - Check whether a CLAUDE.md the project loads names the command.
-- Run the command you would recommend once, without writing tracked files (for Python, `PYTHONDONTWRITEBYTECODE=1` and `-p no:cacheprovider`), and report the pass and fail counts. If the obvious command fails for an environment reason, such as a missing dependency, report both commands and their results.
+- Run the command you would recommend once, in a scratch copy of the project that includes uncommitted changes (`cp -RL` to a temporary folder, leaving out `.git`), so a test that writes files can't change the user's checkout. Report the pass and fail counts. If the tests need Git, write outside the project, or can't run from a copy, report the command as not run. If the obvious command fails for an environment reason, such as a missing dependency, report both commands and their results.
 - If the user-level CLAUDE.md and the project's are the same file (a symlink), put the command in a project-only file such as `.claude/CLAUDE.md`, so it doesn't show up in every other project.
 - The guide's order: verify first, then raise effort one level, then move to the next model up at a lower effort.
 
@@ -69,7 +69,7 @@ Say plainly what passed, such as "`CLAUDE_CODE_SUBAGENT_MODEL` is unset in X and
 
 1. Pick a backlog task with a pass/fail check, and price a hard task as well as a typical one, because the hardest tasks carry most of the spend.
 2. Run each model in a fresh session and its own git worktree, starting from the same commit. Switching models partway through a session drops the prompt cache and skews the cost.
-3. In each session, run `/model <alias>`, the same `/effort <level>` in both, `/effort status` to confirm, and `/usage` to record the starting figure.
+3. Start each session with `claude --model <alias> --effort <level>`, using the same effort for both. Picking with `/model` or `/effort` inside a session can save the choice as your default. Run `/effort status` to confirm and `/usage` to record the starting figure.
 4. Paste the identical prompt, ending with the verify command, and run `/usage` again at the end.
 5. Compare cost per finished task, counting correction turns, plus pass/fail and time taken. On a subscription, `/usage` shows plan use rather than dollars, so compare the before-and-after difference.
 
