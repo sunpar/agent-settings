@@ -48,7 +48,20 @@ Before recommending a value for a role in a plugin's rule file, `rg` the role's 
 
 - Find the project's checks: `package.json` scripts, `pyproject.toml`, a Makefile, CI workflows, and inline script dependencies (`# /// script`).
 - Check whether a CLAUDE.md the project loads names the command.
-- Run the command you would recommend once, in a scratch copy of the project that includes uncommitted changes (`cp -RL` to a temporary folder, leaving out `.git`), so a test that writes files can't change the user's checkout. Report the pass and fail counts. If the tests need Git, write outside the project, or can't run from a copy, report the command as not run. If the obvious command fails for an environment reason, such as a missing dependency, report both commands and their results.
+- Create a private temporary directory with `mktemp -d` outside the checkout and live settings. Remove it when verification ends, including on failure. Set `scratch` to its physical path (`pwd -P`), and create `project`, `home`, and `tmp` inside it. Copy the project, including uncommitted changes, into `"$scratch/project"` with `rsync -aL --exclude=.git` to dereference symlinks and omit Git metadata.
+- Run each candidate command once in the copy. Use an OS sandbox that permits file writes only inside the temporary directory and protects the original checkout, live `~/.claude`, and symlink targets outside the copy. Run the test shell and its redirections inside the sandbox. On macOS, set `test_command` to the command to verify and run:
+
+  ```bash
+  cd "$scratch/project" && HOME="$scratch/home" TMPDIR="$scratch/tmp" \
+    /usr/bin/sandbox-exec -D "SCRATCH=$scratch" -p '
+    (version 1)
+    (allow default)
+    (deny file-write*)
+    (allow file-write* (subpath (param "SCRATCH")) (literal "/dev/null"))
+    ' /bin/sh -c "$test_command"
+  ```
+
+- Report the command as unverified if it needs Git, cannot run from the copy, or you cannot enforce write isolation. Apply that rule to commands that delegate writes to a service outside the sandbox. Report the pass and fail counts for each command that produces them. If a missing dependency or another environment issue calls for a different command, verify it under the same isolation and report both results.
 - If the user-level CLAUDE.md and the project's are the same file (a symlink), put the command in a project-only file such as `.claude/CLAUDE.md`, so it doesn't show up in every other project.
 - The guide's order: verify first, then raise effort one level, then move to the next model up at a lower effort.
 
