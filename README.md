@@ -9,6 +9,7 @@ Global instructions, skills, hooks, settings, and plugins for Claude Code and Co
 - `claude/`: Claude Code settings, statusline, and rules.
 - `codex/`: Codex `config.toml`, approved command rules, and the Codex catalog for public Cowork packages.
 - `opencode/`: OpenCode config. Not installed.
+- `agent-delegator/`: `agentctl`, the CLI the `delegate` skill runs (formerly the `sunpar/agent-delegator` repo). Run its tests with `cd agent-delegator && uv run pytest`.
 
 ## Install
 
@@ -24,7 +25,7 @@ git pull && ./install
 - After the first run, and whenever `hooks/hooks.json` changes, Codex asks you to trust the hooks again.
 - In a Claude Code cloud container (detected by `~/.ccr`), `claude/settings.cloud.json` is merged over `claude/settings.json` and `./install` drops `model`, `attribution` and every `hooks.PostToolUse` hook, keeping only the shell guard in `PreToolUse`. Cloud sessions then keep claude.ai connectors and git instructions on, use the session's model and Claude Code's attribution, and skip per-edit lint and type checks.
 
-When `uv` is on `PATH`, `./install` also installs `agentctl`, which the `delegate` skill runs, from the latest `main` of the private [agent-delegator](https://github.com/sunpar/agent-delegator) repo over SSH. A running orchestrator keeps the old code. Once `agentctl status` shows no running task, stop it with `pkill -f 'agent_delegator.cli (serve|notifier)'`; stopping it mid-task fails that task. The next `agentctl delegate`, `send`, or `runtimes` starts it again.
+When `uv` is on `PATH`, `./install` also installs `agentctl`, which the `delegate` skill runs, from this checkout's `agent-delegator/` folder, so `git pull && ./install` updates it. A running orchestrator keeps the old code. Once `agentctl status` shows no running task, stop it with `pkill -f 'agent_delegator.cli (serve|notifier)'`; stopping it mid-task fails that task. The next `agentctl delegate`, `send`, or `runtimes` starts it again.
 
 When `claude` is on `PATH`, `./install claude` installs or updates pstack and Matt Pocock's skills through Claude Code. When `codex` is on `PATH`, `./install codex` fetches the configured marketplace packages through Codex, including plugins installed for on-demand use. If you use the desktop app alone, open its Plugins view after installation to let Codex fetch the packages. The ChatGPT account supplies connected plugins, and the app supplies its bundled plugins. Codex applies the skill exclusions for Spotify, Google Drive, Pages, and Sites from `codex/config.toml`.
 

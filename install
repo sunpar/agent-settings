@@ -24,7 +24,6 @@ import tomlkit
 
 HOME = Path.home()
 REPO = Path(__file__).resolve().parent
-AGENTCTL = "git+ssh://git@github.com/sunpar/agent-delegator.git"
 
 type Harness = Literal["claude", "codex"]
 type KeyPath = tuple[str, ...]
@@ -431,8 +430,9 @@ def main() -> None:
         if "codex" in harnesses and (codex := shutil.which("codex")):
             refresh_codex_plugins(codex)
         if uv := shutil.which("uv"):
-            # The delegate skill runs agentctl; reinstall it from the latest agent-delegator main.
-            subprocess.run([uv, "tool", "install", "--force", "--reinstall-package", "agent-delegator", AGENTCTL], check=True)
+            # The delegate skill runs agentctl; reinstall it from this checkout's agent-delegator/.
+            agentctl = str(REPO / "agent-delegator")
+            subprocess.run([uv, "tool", "install", "--force", "--reinstall-package", "agent-delegator", agentctl], check=True)
     if not changes:
         print("up to date")
 
