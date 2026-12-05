@@ -174,6 +174,7 @@ def test_links_point_into_repo(home: Path) -> None:
         (".claude/rules/pstack-models.md", "claude/rules/pstack-models.md"),
         (".claude/skills/full-send", "skills/full-send"),
         (".codex/skills/full-send", "skills/full-send"),
+        (".agents/skills/deep-research", "skills/deep-research"),
     ]:
         assert (home / link).is_symlink() and (
             home / link
