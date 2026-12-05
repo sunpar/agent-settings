@@ -28,7 +28,7 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/michael-denyer/pstack-claude.git",
-        "sha": "73c70134789c5a8825e85b7f7ac27728ab8d13a7",
+        "sha": "12c312016126ccb7243fb2e8103580ffbb1e0dde",
         "path": "plugins/pstack"
       },
       "description": "if you want to go fast, go deep first. pstack helps you write less, but higher quality code. rigorous agent workflows you can parallelize with confidence."
