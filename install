@@ -133,6 +133,7 @@ REGISTRY: dict[Harness, tuple[Op, ...]] = {
         Link("AGENTS.md", ".codex/AGENTS.md"),
         Link("AGENTS.md", ".agents/AGENTS.md"),
         LinkEach("skills", ".codex/skills"),
+        Link("skills/deep-research", ".agents/skills/deep-research"),
         Render("hooks/hooks.json", ".codex/hooks.json"),
         Merge(
             ("codex/config.toml",),
