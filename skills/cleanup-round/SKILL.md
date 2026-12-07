@@ -1,34 +1,23 @@
 ---
 name: cleanup-round
-description: Audit disk usage and clean up development worktrees, branches, caches, temporary files, agent tool scratch folders, or idle agent sessions while preserving unfinished work and retained evidence. Use for cleanup rounds, space reclamation, or worktree consolidation.
+description: Find disk space occupied by AI-tool leftovers, audit development worktrees, and clean up authorized files, branches, caches or idle sessions while preserving active work and evidence.
 ---
 
 # Clean up development resources
 
 Match the requested scope and mode. A disk-usage audit is read-only. A whole development cleanup can cover worktrees, branches, caches, temporary files and idle sessions; a request for one category does not authorize the others. Carry forward explicit exclusions, such as a backup, dataset, volume or active project. Cleanup alone does not authorize integrating code, retiring research data, or deleting remote branches.
 
-Discover the operating system, repositories, host tools and agent capabilities. Keep this workflow portable: do not assume home-directory layouts, a Git host, a desktop app, or session-specific project names.
+Use the host’s actual storage locations. For a machine-wide AI cleanup, rank top-level directories by allocated size and follow the largest relevant children across system and per-user temp directories, OS Trash, plugin trash, agent state and artifact stores, app caches and logs, and project or task folders. Inspect contents to identify tool-created scratch even when names lack an agent prefix. Leave unrelated personal files in place.
 
 ## Inventory disk use and activity
 
-Record free space before and after on the same volume, using `df -k` or the platform equivalent. Use `du -sk` for candidate sizes, but distinguish logical size, allocated size and actual free-space change. APFS clones, hard links and sparse files can make totals misleading. Report concurrent disk activity as a limit on attribution rather than claiming every change came from cleanup.
+List exact absolute paths largest first, with the reason each qualifies, its allocated size, and a GB subtotal for each group. Estimate from allocated blocks (e.g. `du -sk`), excluding overlapping trees and hard-linked blocks still referenced outside the selection. Shared APFS blocks can reduce the gain. Separate removable paths from those that need the user's call, and identify large candidates kept, each with its reason. Measure free space on the same volume with `df -k` immediately before and after removal. Report the difference separately from the estimate and mention concurrent activity when it affects attribution.
 
 Inventory registered checkouts with `git worktree list --porcelain`. For a machine-wide request, discover repositories across current projects, agent worktree roots and old task folders, then deduplicate by Git common directory. Count existing linked worktrees separately from primary checkouts, missing registrations and restored archive folders whose `.git` pointers no longer work. Do not treat broken pointers as permission to delete recovery data.
 
 Use available session tools and process inspection to establish ownership. Check working directories, open files and relevant command arguments (`lsof` and `ps` where available), without exposing secrets in the report. A task can run from its primary checkout while editing several worktrees. Protect its active checkouts and still-needed evidence, not just its listed working directory. Keep the current session, locked worktrees and tool-managed spares. If activity cannot be determined, leave the affected candidate and explain the uncertainty.
 
-## Find agent scratch outside Git
-
-Worktree lists miss most agent leftovers. For a machine-wide request, also size these locations, then drill into the largest:
-
-- Temporary roots, such as `/tmp` (`/private/tmp` on macOS) and `$TMPDIR`. Agents leave proof, export and handoff folders there, often named after an issue.
-- Each agent tool's home and application-support folders, one level down, such as `~/.codex`, `~/.claude` and the desktop apps' data folders. Keep chat history and live databases. Size delivery, visualization, artifact and snapshot folders as candidates.
-- Non-Git folders inside agent worktree roots, such as CI exports, and evidence folders left beside projects.
-- Old versions of downloaded browsers and runtimes. Keep the versions that a running process or the current tool release uses.
-
-Search each candidate for nested checkouts with `find <dir> -maxdepth 4 -name .git`, because a registered worktree can sit below a scratch folder's top level. Classify each one as in "Establish what is integrated". When a folder name carries an issue or PR number, check that item's state: a closed item with no live reference is removable, and an open one goes to the user. Folders left by earlier rounds of this workflow, such as cleanup evidence, receipts and preservation snapshots, are candidates too. List them for the user instead of keeping them indefinitely.
-
-Present the plan as absolute paths sorted by size in three groups, each with a total: removable; the user's call, with the reason; and kept, with the reason. Wait for the user's choice before deleting.
+Search each scratch candidate for nested checkouts with `find <dir> -name .git` over the whole tree, because a registered worktree or full clone can sit below its top level. If the scan fails, retain the candidate. List nested checkouts as their own targets and remove registered worktrees with Git before deleting their parent. Retain the parent while any nested checkout is kept, unapproved or not yet removed. Classify the checkouts as in "Establish what is integrated". In agent state folders, keep chat history and live databases. When a folder name carries an issue or PR number, check that item's state: a closed item with no live reference is removable once its unique files pass "Preserve files outside Git before removal", and an open one goes to the user. Evidence, receipts and snapshots left by earlier cleanup rounds are candidates too; list them as the user's call.
 
 ## Establish what is integrated
 
@@ -46,7 +35,7 @@ If the user separately requests evaluation or completion, compare the remaining 
 
 Inspect tracked and staged changes, untracked files, and ignored files. Use `git status --porcelain=v1 --untracked-files=all`, `git diff HEAD`, and `git ls-files --others --ignored --exclude-standard -z`. Clean Git status can coexist with valuable databases, saves, raw inputs, reports, screenshots or verification logs. Keep unique local source changes unless their disposition is separately authorized.
 
-Compare proposed duplicates by content hash, not names or sizes. Verify that their retained copy is outside every planned removal target. Treat changing databases as snapshots rather than durable duplicate copies. Identify generated dependencies or build output by their owning tool and reproducible inputs; an ignored path or a directory named `cache` is insufficient.
+Compare duplicate trees by relative path, entry type, symlink target and file content hash. Keep a verified copy outside every removal target and recheck it before deletion. Exports with different source files can still contain identical data subtrees or rebuildable virtual environments. Select those children individually. Treat changing databases as snapshots rather than durable duplicate copies.
 
 For an otherwise removable worktree, preserve needed ignored files in an archive outside all removal targets. Include the complete state needed for restoration, such as a database and its WAL/SHM companions, only when no writer is active. Record original paths, HEAD, retained Git refs, file inventory, sizes, permissions, symlink targets and SHA256 hashes. Preserve symlinks as links; do not follow them into unrelated data. Protect archives containing private configuration with appropriate local permissions.
 
@@ -58,13 +47,13 @@ When explicitly replacing bulky experiment data with summaries, first preserve t
 
 ## Clean other authorized resources
 
-For caches and temporary files, verify ownership, activity and rebuildability; prefer the owning tool's documented cleanup command. Distinguish logs and downloaded runtime files from local databases, browser profiles, session disks and backups. Preserve active locks and named data volumes. Handle Docker resources, package stores and downloaded browser binaries only within the requested scope, with their own usage checks.
+Look for discarded simulator or browser test runs, nested dependency installs, rotated logs, retired plugin copies and superseded CLI binaries. Verify ownership and reproducibility or evidence of deliberate discard. Resolve current executable links, plugin registrations, active-run pointers and the browser versions installed tools pin. Preserve unique scripts, recovery evidence, browser profiles, session databases, named volumes and active updates. Prefer the owning tool’s cleanup command when its scope matches the approved paths. Check Docker, package stores and browser downloads only within scope.
 
 Archive idle sessions only when session cleanup is in scope and the agent application supports it. Keep current, pinned or running sessions, reminders and sessions associated with open PRs. Preserve session data and report application refusals. Archiving a chat and removing its worktree are separate actions.
 
 ## Recheck, execute and report
 
-A preview must not fetch, prune references, create archives, archive sessions or delete files. For authorized cleanup, recheck HEAD, local changes, locks, activity, ignored-file inventory, archive integrity and open PRs immediately before each removal. If the candidate changed, reclassify it. A process that was using a candidate can finish and remove it itself, so check presence before attributing a removal. Use `git worktree remove` without force unless the user approved discarding that worktree's listed changes; report other refusals instead of bypassing them. Stashes live in the common Git directory and survive worktree removal.
+Unless the user already approved the exact paths, stop after the inventory and wait for that approval. A preview must not fetch, prune references, create archives, archive sessions or delete files. On approval, recheck the listed paths and their activity. Delete only eligible exact entries, keep new arrivals in shared trash or temp directories, and record paths already absent separately from removals. For checkouts, also recheck HEAD, local changes, locks, ignored-file inventory, archive integrity and open PRs immediately before each removal. If the candidate changed, reclassify it. Use `git worktree remove` without force unless the user approved discarding that worktree's listed changes; report other refusals instead of bypassing them. Stashes live in the common Git directory and survive linked-worktree removal. Before deleting a folder that holds a whole clone, preserve its stashes and unpushed refs outside the removal target or retain it. Retain a clone while any worktree outside the target still uses its Git directory.
 
 Worktree removal does not require branch deletion. When branch cleanup is also in scope, keep checked-out, default and protected branches and branches used as an open PR's head or base. Prefer safe local deletion. Before force-deleting a squash-merged local branch, prove its exact tip is included in the merged PR. Remote branch deletion requires explicit authorization covering the branch, a verified remote tip and merged PR, and a lease or equivalent concurrency check. Do not delete other people's branches without explicit authorization.
 
