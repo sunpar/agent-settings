@@ -5,7 +5,9 @@ import json
 import os
 import signal
 import subprocess
+from contextlib import nullcontext
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from agent_delegator import result
 from agent_delegator.runners import RUNNERS
@@ -112,22 +114,25 @@ class Scheduler:
         runner = RUNNERS[task["runtime"]]
         task_dir = self.home / "tasks" / task_id
         task_dir.mkdir(parents=True, exist_ok=True)
-        argv = runner.command(
-            prompt,
-            model=task["model"],
-            # Tasks stored before agentctl had --effort carry no effort key; they ran at the default.
-            effort=task.get("effort"),
-            permissions=task["permissions"],
-            session_id=task["childSessionId"],
-            task_dir=task_dir,
-        )
         cwd = task["workspace"]["cwd"]
         # OpenCode resolves its project from $PWD, not the process cwd, so the inherited value must not survive.
         env = {key: value for key, value in os.environ.items() if key not in PARENT_SESSION_VARS} | {
             "PWD": cwd
         }
         text = error = None
-        with (task_dir / "output.log").open("ab") as log:
+        scratch = (
+            TemporaryDirectory(dir=task_dir.resolve()) if task["runtime"] == "muse" else nullcontext(task_dir)
+        )
+        with scratch as runner_dir, (task_dir / "output.log").open("ab") as log:
+            argv = runner.command(
+                prompt,
+                model=task["model"],
+                # Tasks stored before agentctl had --effort carry no effort key; they ran at the default.
+                effort=task.get("effort"),
+                permissions=task["permissions"],
+                session_id=task["childSessionId"],
+                task_dir=Path(runner_dir),
+            )
             proc = await asyncio.create_subprocess_exec(
                 *argv,
                 cwd=cwd,

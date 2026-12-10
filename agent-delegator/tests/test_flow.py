@@ -6,9 +6,11 @@ import subprocess
 import sys
 import tempfile
 import threading
+from hashlib import sha256
 from pathlib import Path
 
 from conftest import agentctl, agentctl_json, poll
+from fake_agent import PROMPT_SENTINEL
 
 from agent_delegator import client, paths
 from agent_delegator.delivery import notifier
@@ -268,6 +270,66 @@ def test_hook_await_wakes_claude_once(env, repo):
     assert agentctl_json(env, "result", started["taskId"])["delivery"]["state"] == "delivered"
 
 
+def test_muse_large_prompt_file_reaches_both_turns_intact(env, repo, tmp_path):
+    brief = tmp_path / "brief.txt"
+    header = f" \nReview this patch. {PROMPT_SENTINEL}\r\n\ndiff --git a/check.txt b/check.txt\n".encode()
+    diff_line = "+ café 🧪\n".encode()
+    lines, padding = divmod(2_097_152 - len(header) - 1, len(diff_line))
+    brief.write_bytes(header + diff_line * lines + b" " * padding + b"\n")
+    prompt = brief.read_bytes()
+    assert len(prompt) == 2_097_152
+
+    first = agentctl_json(
+        env,
+        "delegate",
+        "--runtime",
+        "muse",
+        "--model",
+        "muse-wonder-full-1.0",
+        "--permissions",
+        "read-only",
+        "--isolation",
+        "none",
+        "--mode",
+        "wait",
+        "--prompt-file",
+        str(brief),
+        cwd=repo,
+    )
+    assert (first["status"], first["childSessionId"], first["outcome"]) == (
+        "completed",
+        "muse-1",
+        "success",
+    ), first["error"]
+    assert first["instruction"].encode("utf-8") == prompt
+    assert first["workspace"] == {"isolation": "none", "cwd": str(repo.resolve())}
+
+    second = agentctl_json(env, "send", first["taskId"], "--prompt-file", str(brief), cwd=repo)
+    assert (second["status"], second["childSessionId"], second["outcome"]) == (
+        "completed",
+        "muse-1",
+        "success",
+    ), second["error"]
+    assert (second["taskId"], second["turn"]) == (first["taskId"], 2)
+
+    calls = agent_calls(env)
+    assert len(calls) == 2
+    for call in calls:
+        argv = call["argv"]
+        assert call["instruction_bytes"] == 2_097_152
+        assert call["instruction_sha256"] == sha256(prompt).hexdigest()
+        assert all(PROMPT_SENTINEL not in arg for arg in argv)
+        prompt_path = Path(argv[argv.index("--prompt-file") + 1])
+        assert prompt_path != brief
+        assert not prompt_path.exists()
+        assert call["prompt_sentinel_in_env"] is False
+        assert argv[argv.index("--model") + 1] == "muse-wonder-full-1.0"
+        assert argv[argv.index("--approval-mode") + 1] == "never"
+        assert {"--disable-write", "--disable-shell"} <= set(argv)
+        assert "--yolo" not in argv
+        assert call["cwd"] == str(repo.resolve())
+
+
 def test_muse_child_resumes_its_session_in_the_same_worktree(env, repo):
     first = agentctl_json(env, "delegate", "--runtime", "muse", "--mode", "wait", "Do it", cwd=repo)
     assert (first["status"], first["childSessionId"]) == ("completed", "muse-1")
@@ -278,7 +340,11 @@ def test_muse_child_resumes_its_session_in_the_same_worktree(env, repo):
     calls = agent_calls(env)
     assert calls[0]["argv"][:3] == ["exec", "--json", "--output-schema"]
     assert "--session-id" not in calls[0]["argv"]
-    assert calls[1]["argv"][-3:-1] == ["--session-id", "muse-1"]
+    assert calls[1]["argv"][calls[1]["argv"].index("--session-id") + 1] == "muse-1"
+    for call, instruction in zip(calls, ("Do it", "Again"), strict=True):
+        assert "--prompt-file" in call["argv"]
+        assert all(instruction not in arg for arg in call["argv"])
+        assert call["instruction_sha256"] == sha256(instruction.encode("utf-8")).hexdigest()
     # Muse refuses to continue a session from a different workspace.
     assert calls[0]["cwd"] == calls[1]["cwd"]
 
