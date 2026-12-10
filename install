@@ -91,6 +91,7 @@ REGISTRY: dict[Harness, tuple[Op, ...]] = {
     "claude": (
         Link("AGENTS.md", ".claude/CLAUDE.md"),
         LinkEach("skills", ".claude/skills"),
+        Link("claude/agents/Explore.md", ".claude/agents/Explore.md"),
         Link("claude/rules/pstack-models.md", ".claude/pstack-models.md"),
         Link("claude/rules/pstack-models.md", ".claude/rules/pstack-models.md"),
         Merge(

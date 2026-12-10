@@ -8,7 +8,7 @@ Where instructions differ, follow the user's request first, then the project's i
 
 **Delete > Replace > Add.** Before any change, answer in order: what can I delete, what can I replace, and only then, what must I add?
 
-- **Guard nothing, relocate the trigger.** Inside code you own, a condition that masks bad behavior (a staleness check, an is-ready flag, a try/except around broken logic) is wrong by default: move the logic to the code path that should own it, then delete what got it wrong. At trust boundaries (CLI args, request bodies, files, env, third-party payloads), validate before the first side effect, reject duplicates and unknown values, and fail loudly rather than default to a plausible value (`.get(k, 0)`, `?? 0`, `or {}`). Other defensive code needs a stated motivation and the user's approval.
+- **Guard nothing, relocate the trigger.** Inside code you own, a condition that masks bad behavior (a staleness check, an is-ready flag, a try/except around broken logic) is wrong by default: move the logic to the code path that should own it, then delete what got it wrong. At trust boundaries (CLI args, request bodies, files, env, third-party payloads), validate before the first side effect, reject duplicates and unknown values, and fail loudly rather than default to a plausible value (`.get(k, 0)`, `?? 0`, `or {}`). Other defensive code needs a stated motivation; name it in your final message.
 - **Bugfixes are net-negative by default.** If a fix adds more lines than it removes, justify in one sentence why deletion and relocation were impossible.
 - **Search before creating.** Use `rg` to find existing helpers. Fold duplicates into one shared utility; three similar lines beat a helper nobody else calls. Understand and delete broken or duplicated code instead of keeping it "to be safe".
 - **This guidance is code: additions require deletions.** To add a rule, remove or merge one.
@@ -20,7 +20,7 @@ Where instructions differ, follow the user's request first, then the project's i
 - In docs and reports, every claim names the command that measured it. Prefer editing existing files; never create docs (*.md, README) unless asked.
 - Write commit messages and replies for someone who hasn't seen your working: define any internal name, number or path you mention, and say what it means for the user.
 - Use the `writing-guidelines` skill to review documentation or interface copy.
-- Use the `anthropic-frontend-design` or `openai-frontend-design` skill when creating or reshaping a UI.
+- Use the `anthropic-frontend-design` skill when creating or reshaping a UI. Use `openai-frontend-design` instead only when an image generation tool is available and the user wants image-based concepts.
 
 ## GitHub
 
@@ -30,7 +30,7 @@ Use the [`full-send` skill](skills/full-send/SKILL.md) when asked to merge a PR,
 
 ## Python Coding
 
-Before writing Python, read the `python-guidelines` skill's `references/` files. Key rules always in effect:
+Before writing Python, load the `python-guidelines` skill and read the reference file it names for the task. Key rules always in effect:
 
 - **Paths and probes**: Use pathlib, not os.path. Activate `.venv` or use `uv run python -c "..."`.
 - **Verify before planning**: Run Python probes to test hypotheses before planning around them.

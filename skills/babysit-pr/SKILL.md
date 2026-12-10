@@ -54,9 +54,10 @@ unresolved threads, PR closed), and 2 on bad input.
   Macroscope.
 - `any-change`: exit on the first event.
 
-In Claude Code, run it with the Monitor tool (`timeout_ms: 3600000`), so each
-line wakes you. Without a monitor, run it as one long command. It ends on its
-own.
+In Claude Code, run it with the Monitor tool (`timeout_ms: 1800000`, the
+maximum), so each line wakes you. Monitor stops it after 30 minutes and tells
+you; start it again if the PR still needs watching. Without a monitor, run it
+as one long command. It ends on its own.
 
 Start it again after you push, after you handle an exit 1, and after a resume.
 It remembers what it already reported, so nothing that arrived in between is
