@@ -65,7 +65,8 @@ lost. If it says another pid already watches the PR, do not start a second one.
 Kill the old one only if its events do not reach you.
 
 With either watcher: when an event needs no action, end your turn without a
-message. Never post or say "still waiting".
+message, or keep waiting on `pr-wait` if nothing can wake you. Never post or say
+"still waiting".
 
 ## GitHub rate limits
 
