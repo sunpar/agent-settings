@@ -61,8 +61,8 @@ one appears.
 Use the watcher from `babysit-pr` until the merge. In T3 Code, register
 `watch_pull_request` before ending a turn to wait, and resume when it wakes you.
 Call `unwatch_pull_request` before handing off. Outside T3 Code, resume on each
-`pr-wait` event until the PR merges. Where nothing can wake you, keep the turn
-active until `pr-wait` exits.
+`pr-wait` event until the PR merges, or keep the turn active until then if
+`pr-wait` cannot wake you.
 
 ## Proof
 
