@@ -26,7 +26,7 @@ Where instructions differ, follow the user's request first, then the project's i
 
 Use `gh` CLI for all GitHub interactions. Never clone repositories to read code.
 
-Use the [`full-send` skill](skills/full-send/SKILL.md) when asked to merge a PR, unless explicitly instructed otherwise. The merge request counts as explicit invocation of the skill.
+When asked to merge a PR, merge it once its required checks pass and it is up to date with its base branch. Use the [`full-send` skill](skills/full-send/SKILL.md) only when the user says "full send"; a merge request alone is not one.
 
 ## Python Coding
 

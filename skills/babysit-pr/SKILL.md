@@ -11,8 +11,9 @@ right.
 ## Waiting
 
 Never write your own watcher, polling loop, or `sleep` loop. Use one watcher
-per PR: `watch_pull_request` in T3 Code, `pr-wait` everywhere else. Never run
-both on the same PR. Every watcher on a GitHub account shares one rate limit.
+per PR: `watch_pull_request` in T3 Code, Auto-fix in the Claude desktop app,
+`pr-wait` everywhere else. Never run two on the same PR. Every watcher on a
+GitHub account shares one rate limit.
 
 ### In T3 Code: `watch_pull_request`
 
@@ -34,6 +35,17 @@ branch conflicts.
   is used up. Run `gh api rate_limit --jq .resources.graphql` before you
   watch again. If `remaining` is near 0, wait for `reset` with one background
   command, then watch again. Never watch again in a tight loop.
+
+### In the Claude desktop app: Auto-fix
+
+You are in the desktop app when its PR tools (`mcp__ccd_pr__*`) are listed, even
+as deferred tools. Read the PR with `get_status`, handle the existing checks and
+comments, then offer Auto-fix and end your turn. Once the user turns it on, the
+app wakes you on CI failures, conflicts, and review comments.
+
+Auto-fix does not report that checks passed. When the task needs that, such as
+merging the PR or handing it over ready to merge, use `pr-wait` instead and
+leave Auto-fix off.
 
 ### Everywhere else: `pr-wait`
 
@@ -64,7 +76,7 @@ It remembers what it already reported, so nothing that arrived in between is
 lost. If it says another pid already watches the PR, do not start a second one.
 Kill the old one only if its events do not reach you.
 
-With either watcher: when an event needs no action, end your turn without a
+With any watcher: when an event needs no action, end your turn without a
 message. If the watcher cannot wake you after the turn ends, keep waiting on it
 instead. Never post or say "still waiting".
 
