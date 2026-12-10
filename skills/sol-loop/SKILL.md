@@ -56,13 +56,14 @@ Use `delegate_task` every round (`role: "review"`,
 `childThreadId` is storage, not the next target. Do not use
 `t3_thread_send`, `create_threads`, or `t3_thread_launch` for review.
 
-If T3 tools are not listed, try one direct capability call. Outside T3, use
-a native subagent with `gpt-6.2-sol` and `high` reasoning effort and keep
-its ID. In Claude Code, use a custom subagent configured for the same preset or
-the `delegate` skill with `--runtime codex --model gpt-6.2-sol --effort high
---permissions read-only --isolation none`, so later rounds see your fixes.
-Keep its task ID and send later rounds with `agentctl send`. If no route
-supports the preset, report the blocker.
+If you are in T3 but its tools are not listed, try one direct capability call.
+
+In Claude Code outside T3, use the `delegate` skill with `--runtime codex
+--model gpt-6.2-sol --effort high --permissions read-only --isolation none`, so
+later rounds see your fixes. Keep its task ID and send later rounds with
+`agentctl send`. In other harnesses, use a native subagent with `gpt-6.2-sol`
+and `high` reasoning effort and keep its ID. If no route supports the preset,
+report the blocker.
 
 Do not edit scoped files while review runs. Wait for the notice. Do not
 poll or start a second reviewer. Timeout, error, or no reply is not
@@ -108,7 +109,7 @@ review grew the diff, cut first. Do not agree just to end the loop.
 
 Start one only if budget remains and a blocker or should is open, behavior code
 changed, or approval does not cover the current behavior diff. Use a fresh
-`delegate_task` in T3, or follow up the saved native ID. Send the round 1 brief,
+`delegate_task` in T3, or follow up the saved ID. Send the round 1 brief,
 the ledger (`fixed:` / `disagree:` / `declined:` + evidence), the same base
 diff, and the change since last round. Tell Sol: open ids and changed code only.
 Mark each old id `resolved` or `still open: <reason>`.
