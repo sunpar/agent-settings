@@ -32,19 +32,23 @@ def command(
         effort (str | None): Reasoning effort passed to --reasoning-effort; None uses the user's default.
         permissions (str): One of PERMISSIONS.
         session_id (str | None): Session to continue; None starts a new one.
-        task_dir (Path): Per-task scratch directory; receives the output schema file.
+        task_dir (Path): Per-turn scratch directory for the prompt and output schema.
 
     Returns:
         (list[str]): argv for the child process.
     """
     schema = task_dir / "result-schema.json"
     schema.write_text(json.dumps(RESULT_SCHEMA))
+    prompt_file = task_dir / "prompt.txt"
+    prompt_file.write_bytes(prompt.encode("utf-8"))
     return [
         "muse",
         "exec",
         "--json",
         "--output-schema",
         str(schema),
+        "--prompt-file",
+        str(prompt_file),
         "--disable-request-user-input",
         # Load the repository's own rules and skills, as the other runtimes do; untrusted, Muse skips them.
         "--trust-workspace",
@@ -55,7 +59,6 @@ def command(
         *(["--model", model] if model else []),
         *(["--reasoning-effort", effort] if effort else []),
         *(["--session-id", session_id] if session_id else []),
-        prompt,
     ]
 
 

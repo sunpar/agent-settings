@@ -9,7 +9,10 @@ import json
 import os
 import sys
 import time
+from hashlib import sha256
 from pathlib import Path
+
+PROMPT_SENTINEL = "agentctl-review-prompt-39b12af8"
 
 RESULT = {
     "outcome": "success",
@@ -29,25 +32,36 @@ def emit(*events: dict) -> None:
 
 def main() -> None:
     harness = os.environ["FAKE_HARNESS"]
-    if sys.argv[1:2] == ["queue"]:
+    argv = sys.argv[1:]
+    if argv[:1] == ["queue"]:
         if (hold := os.environ.get("FAKE_QUEUE_HOLD")) and (path := Path(hold)).exists():
             path.with_suffix(".started").touch()
             while path.exists():
                 time.sleep(0.1)
             sys.exit("fake queue refused the first attempt")
         with open(os.environ["FAKE_QUEUE_LOG"], "a") as log:
-            log.write(json.dumps(sys.argv[1:]) + "\n")
+            log.write(json.dumps(argv) + "\n")
         return
+    call = {"harness": harness, "argv": argv, "cwd": os.getcwd()}
+    if harness == "muse" and "--prompt-file" in argv:
+        prompt = Path(argv[argv.index("--prompt-file") + 1]).read_bytes()
+        instruction = prompt.rsplit(b"\n\n", 1)[0]
+        if "--session-id" not in argv:
+            instruction = instruction.split(b"\n\n", 1)[1]
+        call.update(
+            instruction_bytes=len(instruction),
+            instruction_sha256=sha256(instruction).hexdigest(),
+            prompt_sentinel_in_env=any(
+                PROMPT_SENTINEL in key or PROMPT_SENTINEL in value for key, value in os.environ.items()
+            ),
+        )
     with open(os.environ["FAKE_AGENT_LOG"], "a") as log:
-        inherited = [
+        call["inherited"] = [
             var
             for var in ("CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID", "CLAUDECODE", "MUSE_SESSION_ID")
             if var in os.environ
         ]
-        log.write(
-            json.dumps({"harness": harness, "argv": sys.argv[1:], "cwd": os.getcwd(), "inherited": inherited})
-            + "\n"
-        )
+        log.write(json.dumps(call) + "\n")
     session = {"claude": "claude-session-1", "codex": "thread-1", "opencode": "ses_1", "muse": "muse-1"}[
         harness
     ]
@@ -99,4 +113,5 @@ def main() -> None:
         emit({"type": "text", "sessionID": session, "part": {"type": "text", "text": text}})
 
 
-main()
+if __name__ == "__main__":
+    main()

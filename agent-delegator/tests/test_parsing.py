@@ -154,7 +154,7 @@ def test_muse_base_url_comes_from_the_orchestrator_environment(tmp_path, monkeyp
     monkeypatch.delenv("AGENTCTL_MUSE_BASE_URL", raising=False)
     assert "--base-url" not in argv()
     monkeypatch.setenv("AGENTCTL_MUSE_BASE_URL", "http://127.0.0.1:9")
-    assert argv()[-5:-1] == ["--base-url", "http://127.0.0.1:9", "--session-id", "s"]
+    assert argv()[-4:] == ["--base-url", "http://127.0.0.1:9", "--session-id", "s"]
 
 
 def test_effort_flag_per_runtime(tmp_path):
@@ -170,7 +170,7 @@ def test_effort_flag_per_runtime(tmp_path):
 
     assert argv(claude, None, "xhigh")[-2:] == ["--effort", "xhigh"]
     assert argv(codex, None, "high")[-3:-1] == ["-c", 'model_reasoning_effort="high"']
-    assert argv(muse, None, "max")[-3:-1] == ["--reasoning-effort", "max"]
+    assert argv(muse, None, "max")[-2:] == ["--reasoning-effort", "max"]
     assert argv(opencode, "meta/model-x", "high")[-3:-1] == ["--model", "meta/model-x#high"]
     for runner in (claude, codex, muse):
         assert not {"--effort", "--reasoning-effort"} & set(argv(runner, None, None))

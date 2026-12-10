@@ -157,12 +157,12 @@ def brief(task: dict) -> dict:
 def read_prompt(args: argparse.Namespace) -> str:
     """Return the instruction from --prompt-file, the positional words, or stdin."""
     if args.prompt_file:
-        text = Path(args.prompt_file).read_text()
+        text = Path(args.prompt_file).read_bytes().decode("utf-8")
     else:
         text = " ".join(args.prompt) or ("" if sys.stdin.isatty() else sys.stdin.read())
-    if not text.strip():
+    if not text or text.isspace():
         sys.exit("agentctl: give the instruction as arguments, with --prompt-file, or on stdin")
-    return text.strip()
+    return text
 
 
 def show(value: dict | list) -> None:
