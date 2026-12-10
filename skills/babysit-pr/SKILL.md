@@ -54,9 +54,10 @@ unresolved threads, PR closed), and 2 on bad input.
   Macroscope.
 - `any-change`: exit on the first event.
 
-In Claude Code, run it with the Monitor tool (`timeout_ms: 3600000`), so each
-line wakes you. Without a monitor, run it as one long command. It ends on its
-own.
+In Claude Code, run it with the Monitor tool at the longest `timeout_ms` it
+allows, so each line wakes you. Monitor stops it at that limit and tells you;
+start it again if the PR still needs watching. Without a monitor, run it as one
+long command. It ends on its own.
 
 Start it again after you push, after you handle an exit 1, and after a resume.
 It remembers what it already reported, so nothing that arrived in between is
@@ -64,7 +65,8 @@ lost. If it says another pid already watches the PR, do not start a second one.
 Kill the old one only if its events do not reach you.
 
 With either watcher: when an event needs no action, end your turn without a
-message. Never post or say "still waiting".
+message. If the watcher cannot wake you after the turn ends, keep waiting on it
+instead. Never post or say "still waiting".
 
 ## GitHub rate limits
 

@@ -6,7 +6,7 @@ Global instructions, skills, hooks, settings, and plugins for Claude Code and Co
 - `skills/`: [tstack](https://github.com/t3dotgg/tstack) at `1a1d7b0` (MIT, see `skills/LICENSE-tstack`), plus local skills. Merge upstream `council` changes into the local version. Use `/catch-up` to resume or close out an old work thread. It uses `leaving-pr-comments` for GitHub comments.
 - `plugins/` holds the `agent-settings` marketplace. Both tools use the pinned [pstack-claude port](https://github.com/michael-denyer/pstack-claude). Claude Code also gets [Matt Pocock's skills](https://github.com/mattpocock/skills) from this marketplace.
 - `hooks/`: edit-check hooks shared by both tools.
-- `claude/`: Claude Code settings, statusline, and rules.
+- `claude/`: Claude Code settings, statusline, rules, and the `Explore` subagent.
 - `codex/`: Codex `config.toml`, approved command rules, and the Codex catalog for public Cowork packages.
 - `opencode/`: OpenCode config. Not installed.
 - `agent-delegator/`: `agentctl`, the CLI the `delegate` skill runs (formerly the `sunpar/agent-delegator` repo). Run its tests with `cd agent-delegator && uv run pytest`.

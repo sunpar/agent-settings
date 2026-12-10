@@ -170,6 +170,7 @@ def test_links_point_into_repo(home: Path) -> None:
         (".claude/CLAUDE.md", "AGENTS.md"),
         (".codex/AGENTS.md", "AGENTS.md"),
         (".agents/AGENTS.md", "AGENTS.md"),
+        (".claude/agents/Explore.md", "claude/agents/Explore.md"),
         (".claude/pstack-models.md", "claude/rules/pstack-models.md"),
         (".claude/rules/pstack-models.md", "claude/rules/pstack-models.md"),
         (".claude/skills/full-send", "skills/full-send"),
