@@ -92,7 +92,7 @@ const result = spawnSync(
     "exec",
     // Pinned so the verdict does not drift with whatever ~/.codex/config.toml happens to set.
     "--model",
-    "gpt-6.2-astra",
+    "gpt-6.3-astra",
     "-c",
     'model_reasoning_effort="medium"',
     "--sandbox",

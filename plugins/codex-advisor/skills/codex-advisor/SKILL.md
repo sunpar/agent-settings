@@ -5,7 +5,7 @@ description: This skill should be used when the user asks for a "GPT second opin
 
 # Codex Advisor
 
-Get a focused second opinion from GPT-6.2 Astra through the Codex CLI.
+Get a focused second opinion from GPT-6.3 Astra through the Codex CLI.
 
 ## Route by tool
 
@@ -30,7 +30,7 @@ place.
 
 ## Reviewer
 
-Pinned to `gpt-6.2-astra` at medium reasoning effort.
+Pinned to `gpt-6.3-astra` at medium reasoning effort.
 
 ## Weighing the answer
 
