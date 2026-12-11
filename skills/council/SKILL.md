@@ -16,7 +16,7 @@ and explore new ideas, skip fixes to code being replaced.
 Bring in three delegates for review or feedback. Use any council members the user specifies. Otherwise, use the default roster below.
 
 - Claude Fable 5.2 at medium reasoning effort
-- GPT Astra 6.2 at medium reasoning effort
+- GPT Astra 6.3 at medium reasoning effort
 - Muse Wonder Full (`muse-wonder-full-1.0`)
 
 If a member is unavailable, try these fallbacks in order.
@@ -83,7 +83,7 @@ Rounds: 2
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
 | Claude Fable 5.2 | 7/10 | 9/10 |
-| GPT Astra 6.2 | 8/10 | 10/10 |
+| GPT Astra 6.3 | 8/10 | 10/10 |
 | Muse Wonder Full | 7/10 | 9/10 |
 ```
 
