@@ -1,6 +1,6 @@
 # Agent Guidance
 
-Where instructions differ, follow the user's request first, then the project's instruction files, then this file.
+Follow the user's request first. Project instructions override this file. Use these global defaults only where the project gives no guidance.
 
 ## Core Principles
 
@@ -60,7 +60,7 @@ I prefer intelligent, efficient engineering over exhaustive verification for its
 ## Testing
 
 - A test for a change must fail without it: drive the real entry point, include a negative or near-miss input (empty, zero, duplicate key, malformed, another format), and assert literal expected values, not values computed by the code under test.
-- Before merging, run the full suite once on the final commit.
+- Before merging, run the checks the project requires on the final commit. If the project defines a merge suite, run extended tests only when the project or user requires them. If the project gives no pre-merge guidance, run the full suite once on the final commit.
 - Keep routine tests local, offline and machine-independent: fixtures and local services; no production credentials, paid API calls, absolute paths, or reliance on this machine's tools, timezone or clock. Fixtures, docs and examples use synthetic data, never real names, amounts or account values. Cloud integration and E2E checks are explicit and opt-in.
 - Use the project's existing test and lint commands. Don't build new repository tooling unless asked.
 - Leave production deployment jobs, their post-deploy smoke checks, and required statuses intact.
