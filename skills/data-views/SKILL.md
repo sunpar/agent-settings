@@ -19,7 +19,6 @@ Each item gives the rule, when it applies, and how to check it. Check every item
 
 ## Borders and decoration
 
-- **No vertical rules**: alignment and padding already separate columns.
 - **Horizontal rules where structure changes**: draw them above the header, below the header, and below the last row (the "booktabs" style). Separate row groups with extra space or one light rule, not a border on every cell.
 - **No decoration without meaning**: no outer box, heavy header fill, shadow, icon, or color that doesn't stand for something.
 - **Check**: take away each border, fill, and color one at a time. If the table reads as well without it, leave it out.

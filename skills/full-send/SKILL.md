@@ -82,8 +82,8 @@ reproduction, a screenshot. Use the most direct proof the change allows:
   tests do not prove that the user experience works. Attach screenshots to the
   PR when they help and you have a way to upload them.
 
-When you cannot find a way to prove a change, you do not have full confidence.
-Ask the user.
+If a check fails to prove the change, try another method. If proof remains
+unavailable, finish independent work, report the gap and leave the PR unmerged.
 
 ## Independent code review
 
@@ -139,7 +139,7 @@ the PR link, what blocks you, and the options with your recommendation first.
 
 Ask only when you cannot continue alone:
 
-- You cannot prove the change.
+- Only the user can supply missing evidence after you finish independent work.
 - The merge gate cannot pass, and you cannot fix that yourself.
 - The next step is outside the grant above: deleting data, touching production,
   changing things outside the repo, closing a PR, or force-pushing any other

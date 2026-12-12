@@ -91,9 +91,9 @@ If a delegate gives no score, write `no score`. Do not invent one.
 If the PR is open, edit the description. Do not post a comment for this.
 If there is no PR, put the same results in the final reply only.
 
-If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome.
+Fix confirmed issues in scope and request a fresh review of the changes.
+Finish when relevant checks pass and every material finding is fixed or
+dismissed with evidence. Report any unresolved blockers.
 
 Do not let repeated reviews result in scope creep. It is your job to fight to
 keep scope limited. Never add tests or extract helpers solely to satisfy
