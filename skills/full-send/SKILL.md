@@ -41,6 +41,12 @@ for the steps under "Asking the user", such as production changes or data
 deletion. It also does not bypass a harness or system approval prompt if
 one appears.
 
+## Project routine
+
+Where the project's instructions (`AGENTS.md`, `CLAUDE.md`) set their own review,
+rebase or merge routine, follow it wherever it differs from the steps and merge
+gate below. Required checks and branch protection still apply.
+
 ## Steps
 
 1. **Finish the change.** Complete the goal from the user's request with the

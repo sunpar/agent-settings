@@ -22,6 +22,8 @@ of scope creep and don't be scared to push back.
 - Stop early if a round returns only nits. Declined nits, comment/doc/format-only
   fixes, and deleting or trimming low-value tests need no new round.
 - One reviewer only. Sol must not start subagents or reviewers.
+- A round limit, or a rule on when to run this loop, in the project's
+  instructions replaces these defaults.
 - Keep a ledger: id, severity, outcome, usage if returned. Never guess it.
 
 ## 1. Scope

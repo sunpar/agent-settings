@@ -8,6 +8,9 @@ description: Monitor a pull request through review and CI. Use when the user ask
 Many repos have AI review bots. They're helpful, even if they are not always
 right.
 
+Where the project's instructions say which bot passes to wait for, or to handle
+their findings once, follow them.
+
 ## Waiting
 
 Never write your own watcher, polling loop, or `sleep` loop. Use one watcher
