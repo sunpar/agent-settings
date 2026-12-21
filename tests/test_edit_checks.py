@@ -331,3 +331,44 @@ if config.parent.name == 'repo':
     )
     assert (repo / "checks.log").read_text() == "tsc\n"
     assert (repo / "app/checks.log").read_text() == "tsc\n"
+
+
+def test_import_added_before_its_first_use_is_reported_not_deleted(repo: Path) -> None:
+    executable(
+        repo.parent / "bin/ruff",
+        """from pathlib import Path
+import sys
+args = sys.argv[1:]
+file = Path(next(arg for arg in args if arg.endswith('.py')))
+if args[0] == 'format' or 'import os\\n' not in file.read_text():
+    sys.exit(0)
+if '--fix' in args and 'F401' not in args:
+    file.write_text(file.read_text().replace('import os\\n', ''))
+    sys.exit(0)
+print(f'{file}:1:8: F401 `os` imported but unused')
+sys.exit(1)
+""",
+    )
+    file = repo / "module.py"
+    file.write_text("print(1)\n")
+    assert run_hook(repo, "pre", "Edit", file_path=str(file)).returncode == 0
+    file.write_text("import os\nprint(1)\n")
+    result = run_hook(repo, "post", "Edit", file_path=str(file))
+    assert file.read_text() == "import os\nprint(1)\n"
+    assert result.returncode == 2
+    assert "F401 `os` imported but unused" in result.stderr
+
+
+@pytest.mark.skipif(
+    not (shutil.which("markdownlint-cli2") and shutil.which("node")),
+    reason="needs markdownlint-cli2",
+)
+def test_markdown_fix_keeps_math_and_still_fixes_spacing(repo: Path) -> None:
+    for tool in ("markdownlint-cli2", "node"):
+        (repo.parent / "bin" / tool).symlink_to(shutil.which(tool))
+    file = repo / "math.md"
+    file.write_text("# Math\n\n4 * N^4 * 10^808\n\n\n\nEnd\n")
+    assert run_hook(repo, "pre", "Edit", file_path=str(file)).returncode == 0
+    result = run_hook(repo, "post", "Edit", file_path=str(file))
+    assert result.returncode == 0, result.stderr
+    assert file.read_text() == "# Math\n\n4 * N^4 * 10^808\n\nEnd\n"

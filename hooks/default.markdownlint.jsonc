@@ -1,8 +1,10 @@
 // Fallback markdownlint config for repos without their own.
 // Line length and inline HTML are off because prose is rarely hard-wrapped.
+// MD037 is off because its fix rewrites math such as "4 * N^4 * 10" as emphasis.
 {
   "default": true,
   "MD013": false,
   "MD033": false,
+  "MD037": false,
   "MD041": false
 }

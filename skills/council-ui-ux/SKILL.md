@@ -19,15 +19,15 @@ Read the installed [council skill](../council/SKILL.md) for reviewer selection, 
 
 Keep reviewers across rounds while they are available. Replace an unavailable reviewer with an eligible unused model from the council fallback order. The replacement counts toward the target once it independently scores the current screenshots. Record that score under the replacement's model identity.
 
-Inspect the app's run instructions and working-tree state. Keep requested edits isolated from unrelated changes. Choose a screen/state inventory that covers the app's primary tasks, relevant loading/empty/error states, and the interactions the design depends on. Include desktop and mobile where supported.
+Keep requested edits isolated from unrelated changes. Cover the app's primary tasks, relevant loading/empty/error states, and the interactions the design depends on, on desktop and mobile where supported.
 
-If the user supplies screenshots of apps they admire, include them in every relevant review packet. Ask reviewers to compare useful aspects of hierarchy, density, navigation, and visual treatment while respecting this app's purpose. References are optional; do not wait for them when none were provided.
+If the user supplies screenshots of apps they admire, include them in every relevant review packet for comparison, judged against this app's purpose. Do not wait for references when none were provided.
 
 ## Capture the baseline
 
 Run the actual app and capture screenshots before UI edits. If a startup repair is needed, record it and distinguish the repaired baseline from the original state.
 
-Use synthetic data when available. Keep viewport, scenario, and data consistent for before/after comparisons. Save screenshots outside the repository unless committed artifacts are requested. Inspect them yourself: settled screens, readable captures, and accurate state labels matter. Capture loading states intentionally rather than presenting them as completed screens.
+Use synthetic data when available. Keep viewport, scenario, and data consistent for before/after comparisons. Save screenshots outside the repository unless committed artifacts are requested. Check each one yourself: settled, readable, and labeled with its actual state, so a loading state is never presented as a completed screen.
 
 ## Review and improve
 
@@ -42,7 +42,7 @@ Ask each member for:
 
 A 9 means a polished, coherent experience for the reviewed tasks with no material usability issue in the evidence. Minor preferences can remain. Do not ask reviewers to approve, round scores upward, or give a predetermined number.
 
-Consolidate findings against the captured evidence. Reproduce material findings in the running app when they depend on interaction or the screenshots are inconclusive. If the user requested improvements, implement the most useful changes within scope. Explain declined suggestions when they would reduce usability, undo existing functionality, or expand the task unnecessarily.
+Check findings against the captured evidence, and reproduce material ones in the running app when they depend on interaction or the screenshots are inconclusive. If the user requested improvements, implement the most useful changes within scope. Explain why you declined a suggestion that would reduce usability, undo existing functionality, or expand the task unnecessarily.
 
 Exercise changed interactions in the browser or native app, including keyboard and touch paths where relevant. Screenshots do not prove navigation, focus, validation, loading behavior, or successful application of changes. Run the project's relevant checks during iteration and final checks before completion.
 
@@ -58,7 +58,7 @@ If a member remains below the target, request concrete remaining issues rather t
 
 Treat commit, push, PR creation, and merge as separate actions. Perform each only when the user has explicitly authorized it. An explicit full-send request authorizes the workflow in the [full-send skill](../full-send/SKILL.md), including its review, proof, and merge requirements.
 
-For an authorized PR, include shareable before and after screenshots, each round's scores and changes, final validation results, and reviewer identities. If PR revisions materially change the UI or UX, capture fresh screenshots and repeat the council review before shipping.
+For an authorized PR, include shareable before and after screenshots, each round's scores and changes, and final validation results. Call reviewers "Reviewer 1/2/3" there and never name their models. If PR revisions materially change the UI or UX, capture fresh screenshots and repeat the council review before shipping.
 
 ## Show the work
 
