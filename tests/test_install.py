@@ -109,6 +109,7 @@ def home(tmp_path: Path) -> Path:
             {
                 "theme": "light",
                 "effortLevel": "high",
+                "env": {"CLAUDE_CODE_AUTO_COMPACT_WINDOW": "500000"},
                 "feedbackSurveyState": {"lastShownTime": 1},
                 "permissions": {
                     "allow": ["Bash(ls:*)", "Bash(my-own-tool:*)"],
@@ -141,6 +142,7 @@ def home(tmp_path: Path) -> Path:
         "# my comment\n"
         'model = "old-model"\n\n'
         '[projects."/x"]\ntrust_level = "trusted"\n\n'
+        '[shell_environment_policy.set]\nCLAUDE_CODE_AUTO_COMPACT_WINDOW = "500000"\n\n'
         '[hooks.state."/h/hooks.json:pre_tool_use:0:0"]\ntrusted_hash = "abc"\n\n'
         '[plugins."pstack@cursor-plugins"]\nenabled = true\n\n'
         + "".join(
@@ -195,6 +197,7 @@ def test_claude_settings_merge(home: Path) -> None:
     ]
     assert "ask" not in settings["permissions"]
     assert "effortLevel" not in settings
+    assert "CLAUDE_CODE_AUTO_COMPACT_WINDOW" not in settings["env"]
     assert settings["enabledPlugins"]["mine@elsewhere"] is True
     assert settings["enabledPlugins"]["pstack@agent-settings"] is True
     assert "pstack@cursor-plugins" not in settings["enabledPlugins"]
@@ -266,6 +269,7 @@ def test_codex_config_merge(home: Path) -> None:
         "trusted_hash": "abc"
     }
     assert config["model"] != "old-model"
+    assert "CLAUDE_CODE_AUTO_COMPACT_WINDOW" not in config["shell_environment_policy"]["set"]
     assert "pstack@cursor-plugins" not in config["plugins"]
     assert set(RETIRED_CODEX_PLUGINS).isdisjoint(config["plugins"])
     assert config["plugins"]["codex-advisor@agent-settings"] == {"enabled": True}

@@ -98,10 +98,10 @@ Try the reviewers in the row for the model running this session.
 | Session model | Reviewers in order |
 | --- | --- |
 | Claude | GPT-6.3 Astra (`medium`), Claude Fable 5.2 (`medium`) |
-| Otherwise | Muse Wonder Full, Claude Opus 5.5 (`high`), GPT-6.3 Astra (`medium`) |
+| Otherwise | Muse Wonder Full, Claude Opus 5.6 (`medium`), GPT-6.3 Astra (`medium`) |
 
 - **Muse Wonder Full.** Use the `delegate` skill with `--runtime muse --model muse-wonder-full-1.0 --permissions read-only`.
-- **Claude Opus 5.5.** Pass the brief on stdin to `claude -p --model claude-opus-5-5 --effort high --tools Read,Grep,Glob --strict-mcp-config`.
+- **Claude Opus 5.6.** Pass the brief on stdin to `claude -p --model claude-opus-5-6 --effort medium --tools Read,Grep,Glob --strict-mcp-config`.
 - **GPT-6.3 Astra.** Pass the brief on stdin to `codex exec --model gpt-6.3-astra --sandbox read-only -c model_reasoning_effort=medium -`.
 - **Claude Fable 5.2.** Pass the brief on stdin to `claude -p --model claude-fable-5-2 --effort medium --tools Read,Grep,Glob --strict-mcp-config`.
 

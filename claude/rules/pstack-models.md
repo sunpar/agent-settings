@@ -6,9 +6,9 @@ feature, refactoring: inherit-parent
 bug-fix: inherit-parent
 perf-issue: inherit-parent
 hillclimb: inherit-parent
-judgment and prose: opus @high
-arena runners: fable @high, opus @high, inherit-parent
-arena cross-judge pool: opus @high, inherit-parent
+judgment and prose: opus @medium
+arena runners: fable @high, opus @medium, inherit-parent
+arena cross-judge pool: opus @medium, inherit-parent
 swarm workers: inherit-parent
-interrogate reviewers: fable @high, opus @high, inherit-parent
+interrogate reviewers: fable @high, opus @medium, inherit-parent
 default effort: session
