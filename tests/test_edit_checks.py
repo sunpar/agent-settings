@@ -359,13 +359,26 @@ sys.exit(1)
     assert "F401 `os` imported but unused" in result.stderr
 
 
-@pytest.mark.skipif(
-    not (shutil.which("markdownlint-cli2") and shutil.which("node")),
-    reason="needs markdownlint-cli2",
-)
 def test_markdown_fix_keeps_math_and_still_fixes_spacing(repo: Path) -> None:
-    for tool in ("markdownlint-cli2", "node"):
-        (repo.parent / "bin" / tool).symlink_to(shutil.which(tool))
+    # Stands in for markdownlint-cli2: MD012 drops extra blank lines, MD037 trims spaces inside emphasis.
+    executable(
+        repo.parent / "bin/markdownlint-cli2",
+        """from pathlib import Path
+import json
+import sys
+args = sys.argv[1:]
+lines = Path(args[args.index('--config') + 1]).read_text().splitlines()
+config = json.loads('\\n'.join(line for line in lines if not line.startswith('//')))
+if '--fix' in args:
+    file = Path(args[-1])
+    text = file.read_text()
+    if config.get('MD012', config['default']):
+        text = text.replace('\\n\\n\\n\\n', '\\n\\n')
+    if config.get('MD037', config['default']):
+        text = text.replace('* N^4 *', '*N^4*')
+    file.write_text(text)
+""",
+    )
     file = repo / "math.md"
     file.write_text("# Math\n\n4 * N^4 * 10^808\n\n\n\nEnd\n")
     assert run_hook(repo, "pre", "Edit", file_path=str(file)).returncode == 0
