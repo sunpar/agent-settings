@@ -23,16 +23,7 @@ GOOD
 
 Open the description with a simple explanation of the problem based on the
 user's original prompt, then briefly explain the solution. Do not lead with an
-implementation inventory. The examples show that order, not a voice to copy;
-write in the repository's own style:
-
-BAD
-
-> ❌ Removed implicit workspace carry-over from every "new thread" entry point (cmd+n / cmd+shift+o, sidebar v1/v2 buttons, command palette). New threads inherit only the project from context; branch, worktree, and env mode always come from the configured defaults. Deleted buildContextualThreadOptions, startNewThreadInProjectFromContext, and the v1 sidebar's seed-context machinery.
-
-GOOD
-
-> ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
+implementation inventory. Write in the repository's own style.
 
 Include a brief Verification section stating how you proved the change (repro
 command output, temporary test run before cleanup, scenario run, or

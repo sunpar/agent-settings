@@ -5,9 +5,8 @@ description: Take over existing work. Use when the user asks to take over a PR, 
 
 # Takeover
 
-Take responsibility for finishing the original goal while preserving the
-original contributors' credit. Do not defend an implementation just because
-another agent already built it.
+Finish the original goal while preserving the original contributors' credit. Do
+not defend an implementation just because another agent already built it.
 
 Read the source PR, branch, or thread, including review findings and the user's
 later corrections. Resolve the handoff to the actual code and current head,
@@ -25,10 +24,9 @@ merge commit too, using verified identities rather than guessed emails. Model
 attribution is not a substitute for contributor credit.
 
 Use `modernize` to update the continuation against its intended base and
-current architecture. Rework what is necessary to finish the same goal, not
-unrelated features. Simplify the implementation without dropping intended
-behavior or surfaces. Recheck the source PR too: it may have improved while
-you were working.
+current architecture. Rework only what the same goal needs, without dropping
+intended behavior or surfaces. Recheck the source PR too: it may have improved
+while you were working.
 
 Independently verify the original failure and realistic workflows, following
 repository guidance and permissions. Green mocked tests do not prove the user

@@ -21,25 +21,20 @@ The user grants you permission to:
 
 ## Testing permission
 
-A "full send" request is the permission. If a project file or other
-instruction says to ask before a test method, or to leave testing to the
-user, this request replaces that rule for this task.
+A "full send" request replaces, for this task, any project or other rule that
+says to ask before a test method or to leave testing to the user. That covers
+computer use, browser automation, simulators and devices, running the app or a
+dev server, screenshots, and visual checks. Use the method that gives direct
+proof, including a gated one when the preferred method cannot prove the change,
+and list it in the report.
 
-That includes ask-first rules for computer use, browser automation,
-simulators and devices, running the app or a dev server, screenshots, and
-visual checks. Use the method that gives direct proof. List it in the
-report.
+Limits:
 
-Rules about how to test still apply. Follow rules that name the correct
-command, fixture, or check. This permission only removes the ask-first or
-leave-it-to-the-user step. It does not override a repo's keep bar for
-permanent CI tests. If a preferred method cannot prove the change, use a
-gated method under this permission.
-
-It covers only the tests needed for this task. It does not add permission
-for the steps under "Asking the user", such as production changes or data
-deletion. It also does not bypass a harness or system approval prompt if
-one appears.
+- Rules about how to test still apply: the named command, fixture or check, and
+  the repo's keep bar for permanent CI tests.
+- It covers only the tests this task needs, not the steps under "Asking the
+  user", such as production changes or data deletion.
+- It does not bypass a harness or system approval prompt.
 
 ## Project routine
 
@@ -64,11 +59,8 @@ gate below. Required checks and branch protection still apply.
 7. **Report** in your final message: the PR link, the merge commit, your proof,
    and each decision you made for the user.
 
-Use the watcher from `babysit-pr` until the merge. In T3 Code, register
-`watch_pull_request` before ending a turn to wait, and resume when it wakes you.
-Call `unwatch_pull_request` before handing off. Outside T3 Code, resume on each
-`pr-wait` event until the PR merges, or keep the turn active until then if
-`pr-wait` cannot wake you.
+Follow the watcher rules in `babysit-pr` for your harness, and keep watching
+until the PR merges.
 
 ## Proof
 

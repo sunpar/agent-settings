@@ -53,7 +53,7 @@ record the replacement separately and do not carry over its predecessor's scores
 If distinct candidates run out, continue with fewer reviewers and report the
 shortfall. Do not duplicate a model to reach three members or a score target,
 and do not claim full-council approval while a required member is missing.
-Report actual model IDs, substitutions and unfilled slots with the results.
+Report actual model IDs, substitutions and unfilled slots in the final reply.
 
 Give each delegate the request and relevant context. For review or feedback,
 keep their work read-only. Collect their responses and summarize the useful
@@ -72,24 +72,24 @@ proof, and to flag low-value or redundant new tests in the diff.
 Count each full review pass as one round.
 A fresh review after fixes starts a new round.
 
-If the work ends in a pull request, put the results in the PR description.
-Put this section before the model and harness line at the end:
+If the work ends in a pull request, put the results in the PR description
+without naming any model. Say in the final reply which model each reviewer was.
 
 ```markdown
 ## Council review
 
 Rounds: 2
 
-| Delegate | Round 1 | Round 2 |
+| Reviewer | Round 1 | Round 2 |
 | --- | --- | --- |
-| Claude Fable 5.2 | 7/10 | 9/10 |
-| GPT Astra 6.3 | 8/10 | 10/10 |
-| Muse Wonder Full | 7/10 | 9/10 |
+| Reviewer 1 | 7/10 | 9/10 |
+| Reviewer 2 | 8/10 | 10/10 |
+| Reviewer 3 | 7/10 | 9/10 |
 ```
 
 If a delegate gives no score, write `no score`. Do not invent one.
 If the PR is open, edit the description. Do not post a comment for this.
-If there is no PR, put the same results in the final reply only.
+If there is no PR, put the results in the final reply only, by model name.
 
 Fix confirmed issues in scope and request a fresh review of the changes.
 Finish when relevant checks pass and every material finding is fixed or

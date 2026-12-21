@@ -49,16 +49,14 @@ work is still needed or when dropping is a borderline call.
 
 ## 2B. CONTINUE — modernize and ELI5
 
-1. **Modernize:**
-   - Check base-branch changes since divergence for conceptual conflicts
-     (changed APIs, invariants, or deleted/moved paths) — a clean rebase does
-     not prove the implementation still fits.
+1. **Modernize:** Follow [modernize](../modernize/SKILL.md) to check for
+   conceptual conflicts with the base branch, rebase, and verify. Report through
+   the ELI5 below instead of its report. These rules still hold here:
+   - Push the rebased branch only if the user authorized that for this thread,
+     with `--force-with-lease` against the pre-rebase head SHA.
    - If the goal still holds but the implementation no longer fits, stop before
      pushing and note the smallest credible rewrite in the ELI5.
-   - Otherwise rebase onto the freshly fetched base (use a disposable worktree
-     if the active one has uncommitted user edits), verify intent with
-     `git range-diff`, run focused checks for the touched area, and push with
-     `--force-with-lease` against the pre-rebase head SHA.
+   - Use a disposable worktree if the active one has uncommitted user edits.
    - With no PR yet, rebase a clean local branch onto latest base and leave
      dirty edits untouched.
 2. **ELI5:** Leave the thread unsettled and summarize in plain English so the
