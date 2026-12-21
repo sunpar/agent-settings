@@ -22,7 +22,7 @@ Bring in three delegates for review or feedback. Use any council members the use
 If a member is unavailable, try these fallbacks in order.
 
 1. GPT Sol 6.2 at extra-high reasoning effort
-2. Claude Opus 5.5 at high reasoning effort
+2. Claude Opus 5.6 at medium reasoning effort
 3. GPT Terra 6.1 at extra-high reasoning effort
 
 After these fallbacks, consider other models the harness lets you select explicitly.

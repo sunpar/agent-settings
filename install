@@ -118,6 +118,7 @@ REGISTRY: dict[Harness, tuple[Op, ...]] = {
                     ("env", name)
                     for name in (
                         "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR",
+                        "CLAUDE_CODE_AUTO_COMPACT_WINDOW",
                         "CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL",
                         "CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING",
                         "CLAUDE_CODE_NO_FLICKER",
@@ -140,6 +141,7 @@ REGISTRY: dict[Harness, tuple[Op, ...]] = {
             ("codex/config.toml",),
             ".codex/config.toml",
             retire=(
+                ("shell_environment_policy", "set", "CLAUDE_CODE_AUTO_COMPACT_WINDOW"),
                 ("marketplaces", "claude-plugins-official"),
                 ("marketplaces", "claude-settings-compat"),
                 ("marketplaces", "cursor-plugins"),
