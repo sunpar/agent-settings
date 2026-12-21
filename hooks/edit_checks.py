@@ -236,7 +236,9 @@ def python_plan(file: Path, dirs: list) -> tuple:
     checks = []
     if ruff:
         base = [ruff, "check", "--output-format", "concise", "--quiet", str(file)]
-        checks.append(Check(f"ruff:{file}", base, project, parse_ruff, fix_cmd=[*base, "--fix"]))
+        # An import can arrive one edit before its first use, so report unused imports instead of deleting them.
+        fix = [*base, "--fix", "--unfixable", "F401"]
+        checks.append(Check(f"ruff:{file}", base, project, parse_ruff, fix_cmd=fix))
 
     pyproject = project / "pyproject.toml"
     text = pyproject.read_text() if pyproject.exists() else ""

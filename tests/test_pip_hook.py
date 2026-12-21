@@ -141,3 +141,9 @@ def test_rejects_duplicated_command() -> None:
     )
     assert result.returncode == 1
     assert "Duplicate field in hook payload" in result.stderr
+
+
+def test_timeout_advice_names_only_tools_macos_ships() -> None:
+    reason = decision("timeout 5 sleep 1")
+    assert "perl -e 'alarm shift; exec @ARGV' N" in reason
+    assert "gtimeout" not in reason

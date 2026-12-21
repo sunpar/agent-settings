@@ -15,8 +15,9 @@ PIP_REASON = (
 TIMEOUT_REASON = (
     "macOS has no timeout command on this host, so timeout N ... exits 127 "
     "with empty output and silently hides the real result (a remote ssh sweep "
-    "can look idle when it is not). Use ssh -o ConnectTimeout=N, or gtimeout N "
-    "(brew coreutils), or for a remote Linux host put timeout inside the ssh quotes."
+    "can look idle when it is not). Use ssh -o ConnectTimeout=N, or "
+    "perl -e 'alarm shift; exec @ARGV' N <command>, or for a remote Linux host put "
+    "timeout inside the ssh quotes."
 )
 
 WORD_PART = re.compile(
