@@ -127,9 +127,6 @@ enabled = true
 [plugins."data-analytics@openai-curated-remote"]
 enabled = true
 
-[plugins."codex-advisor@agent-settings"]
-enabled = true
-
 [plugins."python-skills@claude-settings"]
 enabled = true
 
@@ -152,9 +149,6 @@ enabled = true
 enabled = false
 
 [plugins."github-dev@claude-settings"]
-enabled = true
-
-[plugins."fable-advisor@claude-settings"]
 enabled = true
 
 [plugins."labrat@agent-settings"]

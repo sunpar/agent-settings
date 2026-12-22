@@ -5,11 +5,6 @@
   },
   "plugins": [
     {
-      "name": "codex-advisor",
-      "source": "./codex-advisor",
-      "description": "Get a second opinion from GPT-6.3 Astra via the Codex CLI before big decisions."
-    },
-    {
       "name": "mattpocock-skills",
       "source": {
         "source": "github",

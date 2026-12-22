@@ -15,10 +15,12 @@ RETIRED_CODEX_PLUGINS = (
     "bio-research@claude-cowork",
     "claude-md-management@claude-plugins-official",
     "claude-tools@claude-settings",
+    "codex-advisor@agent-settings",
     "codex-advisor@claude-settings",
     "codex@openai-codex",
     "cowork-plugin-management@claude-cowork",
     "desktop-commander@claude-cowork",
+    "fable-advisor@claude-settings",
     "feature-dev@claude-plugins-official",
     "frontend-design@claude-plugins-official",
     "intelligent-compact@claude-settings",
@@ -126,7 +128,9 @@ def home(tmp_path: Path) -> Path:
                 },
                 "enabledPlugins": {
                     "pstack@cursor-plugins": True,
+                    "codex-advisor@agent-settings": True,
                     "codex-advisor@claude-settings": True,
+                    "fable-advisor@claude-settings": True,
                     "mine@elsewhere": True,
                 },
                 "extraKnownMarketplaces": {
@@ -202,7 +206,8 @@ def test_claude_settings_merge(home: Path) -> None:
     assert settings["enabledPlugins"]["pstack@agent-settings"] is True
     assert "pstack@cursor-plugins" not in settings["enabledPlugins"]
     assert "codex-advisor@claude-settings" not in settings["enabledPlugins"]
-    assert settings["enabledPlugins"]["codex-advisor@agent-settings"] is True
+    assert "codex-advisor@agent-settings" not in settings["enabledPlugins"]
+    assert "fable-advisor@claude-settings" not in settings["enabledPlugins"]
     assert "cursor-plugins" not in settings["extraKnownMarketplaces"]
     assert (
         settings["extraKnownMarketplaces"]["agent-settings"]["source"]["path"]
@@ -272,7 +277,6 @@ def test_codex_config_merge(home: Path) -> None:
     assert "CLAUDE_CODE_AUTO_COMPACT_WINDOW" not in config["shell_environment_policy"]["set"]
     assert "pstack@cursor-plugins" not in config["plugins"]
     assert set(RETIRED_CODEX_PLUGINS).isdisjoint(config["plugins"])
-    assert config["plugins"]["codex-advisor@agent-settings"] == {"enabled": True}
     for name in DISABLED_CODEX_PLUGINS:
         assert config["plugins"][name]["enabled"] is False
     assert config["plugins"]["pstack@agent-settings"] == {"enabled": True}
