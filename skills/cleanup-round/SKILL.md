@@ -1,9 +1,23 @@
 ---
 name: cleanup-round
-description: Find disk space occupied by AI-tool leftovers, audit development worktrees, and clean up authorized files, branches, caches or idle sessions while preserving active work and evidence.
+description: Find the junk files AI tools left on this computer, list them with the GB each would free, and delete them once the user gives the order. Also audits development worktrees and cleans up authorized branches, caches or idle sessions while preserving active work and evidence. Use when the user asks to find AI junk, free up disk space, or clean up worktrees.
 ---
 
 # Clean up development resources
+
+## Default run
+
+When invoked with no arguments, or with a general request to find AI-tool junk or free up space, do this:
+
+1. Find the junk files AI tools have left anywhere on the computer, including finished worktrees. Leave branches and sessions alone unless the user asks for them.
+2. List the folders by absolute path, biggest first, and total the GB the user would get back.
+3. Keep anything still in use, and say what was kept and why.
+4. Stop and wait for the user's order. Delete nothing before it.
+5. On the order, delete everything on the junk list that is still unused, then report the free space gained. Items listed as the user's call need the user to include them in the order.
+
+Arguments or a narrower request replace the matching parts of this run. The sections below say how to do each step.
+
+## Scope
 
 Match the requested scope and mode. A disk-usage audit is read-only. A whole development cleanup can cover worktrees, branches, caches, temporary files and idle sessions; a request for one category does not authorize the others. Carry forward explicit exclusions, such as a backup, dataset, volume or active project. Cleanup alone does not authorize integrating code, retiring research data, or deleting remote branches.
 
@@ -11,7 +25,7 @@ Use the host’s actual storage locations. For a machine-wide AI cleanup, rank t
 
 ## Inventory disk use and activity
 
-List exact absolute paths largest first, with the reason each qualifies, its allocated size, and a GB subtotal for each group. Estimate from allocated blocks (e.g. `du -sk`), excluding overlapping trees and hard-linked blocks still referenced outside the selection. Shared APFS blocks can reduce the gain. Separate removable paths from those that need the user's call, and identify large candidates kept, each with its reason. Measure free space on the same volume with `df -k` immediately before and after removal. Report the difference separately from the estimate and mention concurrent activity when it affects attribution.
+List exact absolute paths largest first, with the reason each qualifies, its allocated size, and a GB subtotal for each group. Estimate from allocated blocks (e.g. `du -sk`), excluding overlapping trees and hard-linked blocks still referenced outside the selection. Shared APFS blocks can reduce the gain, so when a candidate shares blocks with files that stay (cloned `node_modules`, for example), give both its listed size and the smaller amount deletion would free, and total the latter. Separate removable paths from those that need the user's call, and identify large candidates kept, each with its reason. Measure free space on the same volume with `df -k` immediately before and after removal. Report the difference separately from the estimate and mention concurrent activity when it affects attribution.
 
 Inventory registered checkouts with `git worktree list --porcelain`. For a machine-wide request, discover repositories across current projects, agent worktree roots and old task folders, then deduplicate by Git common directory. Count existing linked worktrees separately from primary checkouts, missing registrations and restored archive folders whose `.git` pointers no longer work. Do not treat broken pointers as permission to delete recovery data.
 
